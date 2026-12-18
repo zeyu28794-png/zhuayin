@@ -9,8 +9,6 @@ async function invoke(channel, ...args) {
 contextBridge.exposeInMainWorld('api', {
   getConfig: () => invoke('config:get'),
   saveConfig: (payload) => invoke('config:save', payload),
-  pickBackground: () => invoke('background:pick'),
-  resetBackground: () => invoke('background:reset'),
   testAi: () => invoke('ai:test'),
   analyzePhoto: (payload) => invoke('ai:analyze', payload),
   moreCaptions: (payload) => invoke('ai:captions', payload),

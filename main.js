@@ -15,7 +15,6 @@ const IMAGE_TYPES = {
   '.webp': 'image/webp'
 }
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024
-const MAX_BACKGROUND_BYTES = 16 * 1024 * 1024
 
 function createWindow() {
   win = new BrowserWindow({
@@ -93,33 +92,6 @@ async function pickPhoto(sourcePath) {
   }
 }
 
-async function pickBackground() {
-  const res = await dialog.showOpenDialog(win, {
-    title: '选择背景图片',
-    buttonLabel: '使用这张图片',
-    properties: ['openFile'],
-    filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
-  })
-  if (res.canceled || !res.filePaths.length) return null
-
-  const source = res.filePaths[0]
-  const ext = path.extname(source).toLowerCase()
-  if (!IMAGE_TYPES[ext]) throw new Error('背景图片仅支持 PNG、JPG、WebP 格式')
-  const stat = fs.statSync(source)
-  if (stat.size > MAX_BACKGROUND_BYTES) {
-    throw new Error('背景图片请控制在 16 MB 以内')
-  }
-
-  const target = path.join(storeDir('backgrounds'), `${crypto.randomUUID()}${ext}`)
-  fs.copyFileSync(source, target)
-  try {
-    return await config.setBackground(target)
-  } catch (err) {
-    fs.rmSync(target, { force: true })
-    throw err
-  }
-}
-
 function readPhoto(photoPath) {
   const root = app.getPath('userData')
   const resolved = path.resolve(String(photoPath || ''))
@@ -176,8 +148,6 @@ async function exportSticker(payload = {}) {
 function registerIpc() {
   handle('config:get', () => config.status())
   handle('config:save', (payload) => config.save(payload))
-  handle('background:pick', () => pickBackground())
-  handle('background:reset', () => config.setBackground(''))
   handle('ai:test', () => ai.testConnection())
   handle('ai:analyze', (payload) => ai.analyzePhoto(payload || {}))
   handle('ai:captions', (payload) => ai.moreCaptions(payload || {}))

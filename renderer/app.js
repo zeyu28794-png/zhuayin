@@ -88,7 +88,6 @@ function openConfirm(title, text, handler) {
 }
 
 function switchView(name) {
-  document.body.classList.toggle('studio-fit', name === 'studio')
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === name))
   document.querySelectorAll('.view').forEach((view) => {
     view.classList.toggle('is-active', view.id === 'view-' + name)
@@ -100,74 +99,11 @@ function switchView(name) {
 async function loadConfig() {
   try {
     state.config = await host.getConfig()
-    applyBackground(state.config.backgroundPath)
   } catch (err) {
     toast(err.message, 'error')
-    applyBackground('')
   }
   renderConfigState()
   updateActions()
-}
-
-function applyBackground(backgroundPath) {
-  const layer = $('#custom-background-layer')
-  const image = $('#custom-background-image')
-  const preview = $('#background-preview')
-  const previewImage = $('#background-preview-image')
-  const label = $('#background-preview-label')
-  const meta = $('#meta-background')
-
-  if (backgroundPath) {
-    const src = fileUrl(backgroundPath)
-    image.src = src
-    layer.hidden = false
-    previewImage.src = src
-    previewImage.hidden = false
-    preview.classList.remove('is-default')
-    preview.classList.add('is-custom')
-    label.textContent = '自定义背景预览'
-    meta.textContent = '正在使用自定义背景图片'
-    return
-  }
-
-  image.removeAttribute('src')
-  layer.hidden = true
-  previewImage.removeAttribute('src')
-  previewImage.hidden = true
-  preview.classList.remove('is-custom')
-  preview.classList.add('is-default')
-  label.textContent = '默认背景图案'
-  meta.textContent = '当前使用默认背景图案'
-}
-
-async function chooseBackground() {
-  const button = $('#btn-pick-background')
-  setBusy(button, true, '选择中…')
-  try {
-    const next = await host.pickBackground()
-    if (!next) return
-    state.config = next
-    applyBackground(state.config.backgroundPath)
-    toast('背景图片已更换', 'success')
-  } catch (err) {
-    toast(err.message, 'error')
-  } finally {
-    setBusy(button, false)
-  }
-}
-
-async function resetBackground() {
-  const button = $('#btn-reset-background')
-  setBusy(button, true, '恢复中…')
-  try {
-    state.config = await host.resetBackground()
-    applyBackground('')
-    toast('已恢复默认背景', 'success')
-  } catch (err) {
-    toast(err.message, 'error')
-  } finally {
-    setBusy(button, false)
-  }
 }
 
 function renderConfigState() {
@@ -270,8 +206,10 @@ function redraw() {
   drawSticker(canvas, { image: state.image, text: state.text, template: state.template })
 }
 
-function currentPetName() {
-  return $('#inp-pet-name').value.trim()
+function currentPet() {
+  const id = $('#sel-pet').value
+  if (!id) return null
+  return state.pets.find((p) => String(p.id) === id) || null
 }
 
 function updateActions() {
@@ -281,9 +219,7 @@ function updateActions() {
   $('#btn-export-240').disabled = !hasPhoto
   $('#btn-export-800').disabled = !hasPhoto
   $('#btn-analyze').disabled = !hasPhoto || !ready
-  const hasCaptions = state.captions.length > 0
-  $('#btn-more').hidden = !hasPhoto || !hasCaptions
-  $('#btn-more').disabled = !hasPhoto || !ready || !hasCaptions
+  $('#btn-more').disabled = !ready || state.captions.length === 0
   $('#btn-chat').disabled = !hasPhoto || !ready
   $('#btn-pick-photo').hidden = hasPhoto
   $('#btn-pick-photo-2').hidden = !hasPhoto
@@ -337,12 +273,12 @@ async function analyzePhoto() {
   error.hidden = true
   const button = $('#btn-analyze')
   setBusy(button, true, '生成中…')
-  const petName = currentPetName()
+  const pet = currentPet()
   try {
     const res = await host.analyzePhoto({
       dataUrl: state.photo.dataUrl,
-      petName,
-      species: '',
+      petName: pet ? pet.name : '',
+      species: pet ? pet.species : '',
     })
     state.expression = res.expression
     state.tone = TONE_LABELS[res.tone] ? res.tone : 'savage'
@@ -373,36 +309,27 @@ async function analyzePhoto() {
 }
 
 async function moreCaptions() {
-  if (!state.photo || !state.captions.length) {
-    toast('先生成一组文案，再换三条', 'error')
-    return
-  }
   const error = $('#ai-error')
   error.hidden = true
   const button = $('#btn-more')
-  setBusy(button, true, '生成中…')
-  const petName = currentPetName()
+  setBusy(button, true, '再想…')
+  const pet = currentPet()
   try {
     const res = await host.moreCaptions({
-      dataUrl: state.photo.dataUrl,
       expression: state.expression,
-      summary: state.summary,
-      tags: state.tags,
       existing: state.captions,
-      existingPlans: state.plans.map((plan) => plan.text),
-      petName,
-      species: '',
+      petName: pet ? pet.name : '',
+      species: pet ? pet.species : '',
       tone: state.tone
     })
     state.captions = state.captions.concat(res.captions).slice(0, 12)
-    if (res.plans && res.plans.length) state.plans = res.plans
+    state.plans = res.plans && res.plans.length ? res.plans : state.plans
     renderPlans()
-    toast('已换成 3 条新文案', 'success')
+    toast(`换了 ${state.plans.length} 套文案建议`, 'success')
     loadLogs()
   } catch (err) {
     error.textContent = err.message
     error.hidden = false
-    toast(err.message, 'error')
   } finally {
     setBusy(button, false)
     updateActions()
@@ -574,11 +501,11 @@ async function saveSticker() {
   if (!state.photo) return
   const button = $('#btn-save-sticker')
   setBusy(button, true, '保存中…')
+  const pet = currentPet()
   try {
     const png = canvas.toDataURL('image/png')
     await host.saveSticker({
-      pet_id: null,
-      pet_name_override: currentPetName(),
+      pet_id: pet ? pet.id : null,
       photo_path: state.photo.photoPath,
       text: state.text,
       template: state.template,
@@ -781,21 +708,30 @@ async function loadPets() {
   renderPetSelects()
   renderPetList()
   $('#meta-pets').textContent = `共 ${state.pets.length} 个档案`
+  $('#meta-pet').textContent = state.pets.length ? '选一个档案，表情包会按宠物归档' : '还没有宠物档案'
 }
 
 function renderPetSelects() {
+  const select = $('#sel-pet')
   const filter = $('#filter-pet')
+  const current = select.value
   const currentFilter = filter.value
 
+  select.innerHTML = ''
+  select.appendChild(el('option', null, '不指定宠物')).value = ''
   filter.innerHTML = ''
   filter.appendChild(el('option', null, '全部宠物')).value = ''
 
   for (const pet of state.pets) {
     const label = `${pet.name}（${pet.species}）`
+    const opt = el('option', null, label)
+    opt.value = String(pet.id)
+    select.appendChild(opt)
     const opt2 = el('option', null, label)
     opt2.value = String(pet.id)
     filter.appendChild(opt2)
   }
+  if (current) select.value = current
   filter.value = currentFilter || state.petId || ''
 }
 
@@ -827,28 +763,20 @@ function renderPetList() {
 
 async function addPet() {
   const input = $('#pet-name')
-  const speciesInput = $('#pet-species')
   const name = input.value.trim()
-  const species = speciesInput.value.trim()
   if (!name) {
     toast('先填一个宠物名字', 'error')
     input.focus()
     return
   }
-  if (!species) {
-    toast('填写一下宠物类别', 'error')
-    speciesInput.focus()
-    return
-  }
   const button = $('#btn-add-pet')
   setBusy(button, true, '添加中…')
   try {
-    const pet = await host.createPet(name, species)
+    const pet = await host.createPet(name, $('#pet-species').value)
     input.value = ''
-    speciesInput.value = ''
     toast(`已添加「${pet.name}」`, 'success')
     await loadPets()
-    $('#inp-pet-name').value = pet.name
+    $('#sel-pet').value = String(pet.id)
   } catch (err) {
     toast(err.message, 'error')
   } finally {
@@ -931,9 +859,6 @@ function bindEvents() {
   $('#pet-name').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') addPet()
   })
-  $('#pet-species').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') addPet()
-  })
 
   $('#btn-detail-close').addEventListener('click', () => $('#dlg-sticker').close())
   $('#btn-detail-save').addEventListener('click', saveDetail)
@@ -985,8 +910,6 @@ function bindEvents() {
 
   $('#btn-save-config').addEventListener('click', saveConfig)
   $('#btn-test').addEventListener('click', testConnection)
-  $('#btn-pick-background').addEventListener('click', chooseBackground)
-  $('#btn-reset-background').addEventListener('click', resetBackground)
 }
 
 async function init() {

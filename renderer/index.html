@@ -6,34 +6,20 @@
   <title>爪印</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="studio-fit">
-  <div class="custom-background-layer" id="custom-background-layer" hidden aria-hidden="true">
-    <img id="custom-background-image" alt="" />
-  </div>
+<body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark">爪</span>
       <div class="brand-text">
         <div class="brand-name">爪印</div>
+        <div class="brand-sub">宠物表情包工厂</div>
       </div>
     </div>
     <nav class="tabs">
-      <button class="tab is-active" data-view="studio" aria-label="制作">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.7 0-8.5-3.6-8.5-8.1 0-2.5 1.4-4.4 3.1-4.4 1.3 0 2.1 1.2 2.8 2.4.6-2.8 1.7-5 3.3-5s2.7 2.2 3.3 5c.7-1.2 1.5-2.4 2.8-2.4 1.7 0 3.1 1.9 3.1 4.4 0 4.5-3.8 8.1-8.5 8.1Z"/><path d="M9 15.5h.01M15 15.5h.01"/></svg>
-        <span>制作</span>
-      </button>
-      <button class="tab" data-view="library" aria-label="表情包库">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h.01M16 9h.01M8 15h8M9 12h6"/></svg>
-        <span>表情包库</span>
-      </button>
-      <button class="tab" data-view="pets" aria-label="宠物">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-4.2 0-7-2-7-5.1 0-2.5 2.2-4.4 4.8-4.4 1 0 1.6.4 2.2.9.6-.5 1.2-.9 2.2-.9 2.6 0 4.8 1.9 4.8 4.4C19 18 16.2 20 12 20Z"/><ellipse cx="6.7" cy="7.5" rx="1.7" ry="2.2" transform="rotate(-25 6.7 7.5)"/><ellipse cx="11" cy="5.8" rx="1.7" ry="2.2"/><ellipse cx="15.4" cy="6.1" rx="1.7" ry="2.2" transform="rotate(15 15.4 6.1)"/><ellipse cx="19" cy="9" rx="1.5" ry="2" transform="rotate(30 19 9)"/></svg>
-        <span>宠物</span>
-      </button>
-      <button class="tab" data-view="settings" aria-label="设置">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2.9-1.2 2.1-1.4-.6a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.3.6-1.2-2.1 1.2-.9a7.4 7.4 0 0 1 0-1.8l-1.2-.9 1.2-2.1 1.4.6a7.8 7.8 0 0 1 1.5-.9l.2-1.5h2.4l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.3-.6 1.2 2.1-1.2.9a7.4 7.4 0 0 1-.1 1.7Z" transform="translate(-1 -1) scale(1.08)"/></svg>
-        <span>设置</span>
-      </button>
+      <button class="tab is-active" data-view="studio">制作</button>
+      <button class="tab" data-view="library">表情包库</button>
+      <button class="tab" data-view="pets">宠物</button>
+      <button class="tab" data-view="settings">设置</button>
     </nav>
   </header>
 
@@ -58,9 +44,24 @@
             <button class="btn" id="btn-pick-photo-2" hidden>换一张照片</button>
             <button class="btn btn-primary" id="btn-save-sticker" disabled>保存到表情包库</button>
           </div>
+          <div class="stage-actions stage-actions-sub">
+            <span class="stage-export-label">导出 PNG</span>
+            <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
+            <button class="btn btn-sm" id="btn-export-800" disabled title="800 × 800，聊天里更清楚的大图">800 大图</button>
+          </div>
         </div>
 
         <div class="panel">
+          <div class="panel-block">
+            <div class="block-head">
+              <span class="block-title">这张照片属于</span>
+              <span class="block-meta" id="meta-pet">还没有宠物档案</span>
+            </div>
+            <select class="input select" id="sel-pet">
+              <option value="">不指定宠物</option>
+            </select>
+          </div>
+
           <div class="panel-block">
             <div class="block-head">
               <span class="block-title">AI 工作台</span>
@@ -69,7 +70,7 @@
             </div>
             <div class="row">
               <button class="btn btn-primary" id="btn-analyze" disabled>生成</button>
-              <button class="btn" id="btn-more" hidden disabled>换三条</button>
+              <button class="btn" id="btn-more" disabled>换三条</button>
             </div>
             <p class="form-error" id="ai-error" hidden></p>
             <div class="plans" id="plans"></div>
@@ -96,18 +97,6 @@
               <button class="tmpl" data-template="plain">纯图无字</button>
             </div>
           </div>
-        </div>
-
-        <div class="studio-footer">
-          <section class="pet-ownership">
-            <label class="block-title" for="inp-pet-name">这张照片属于谁</label>
-            <input class="input" id="inp-pet-name" maxlength="24" placeholder="填写宠物名字（选填）" autocomplete="off" />
-          </section>
-          <section class="export-controls" aria-label="导出 PNG">
-            <span class="stage-export-label">导出 PNG</span>
-            <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
-            <button class="btn btn-sm" id="btn-export-800" disabled title="800 × 800，聊天里更清楚的大图">800 大图</button>
-          </section>
         </div>
       </div>
     </section>
@@ -149,7 +138,13 @@
 
       <div class="inline-form">
         <input class="input" id="pet-name" placeholder="宠物名字，例如「豆豆」" maxlength="12" autocomplete="off" />
-        <input class="input" id="pet-species" placeholder="宠物类别，例如「仓鼠」" maxlength="20" autocomplete="off" aria-label="宠物类别" />
+        <select class="input select" id="pet-species">
+          <option>猫</option>
+          <option>狗</option>
+          <option>兔</option>
+          <option>鸟</option>
+          <option>其他</option>
+        </select>
         <button class="btn btn-primary" id="btn-add-pet">添加档案</button>
       </div>
 
@@ -166,25 +161,6 @@
         <div>
           <h1>设置</h1>
           <p class="view-meta" id="meta-settings">正在读取…</p>
-        </div>
-      </div>
-
-      <div class="card card-background">
-        <div class="block-head">
-          <div>
-            <span class="block-title">背景图片</span>
-            <p class="background-meta" id="meta-background">当前使用默认背景图案</p>
-          </div>
-        </div>
-        <div class="background-settings">
-          <div class="background-preview is-default" id="background-preview">
-            <img id="background-preview-image" alt="背景预览" hidden />
-            <span class="background-preview-label" id="background-preview-label">默认背景图案</span>
-          </div>
-          <div class="background-actions">
-            <button class="btn btn-primary" id="btn-pick-background">更换背景图片</button>
-            <button class="btn" id="btn-reset-background">恢复默认背景</button>
-          </div>
         </div>
       </div>
 

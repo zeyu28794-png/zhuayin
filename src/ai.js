@@ -282,13 +282,9 @@ async function analyzePhoto(payload = {}) {
 }
 
 async function moreCaptions(payload = {}) {
-  const dataUrl = String(payload.dataUrl || '')
-  if (!/^data:image\/[a-z+]+;base64,/i.test(dataUrl)) throw new Error('照片读取失败，请重新选一张')
-  if (dataUrl.length > 14 * 1024 * 1024) throw new Error('照片太大了，请压缩到 8 MB 以内再试')
   const expression = String(payload.expression || '').trim() || '其他'
   const existing = Array.isArray(payload.existing) ? payload.existing.map((s) => String(s).trim()).filter(Boolean) : []
   if (existing.length > 12) existing.splice(12)
-  const existingPlans = Array.isArray(payload.existingPlans) ? payload.existingPlans.map((s) => String(s).trim()).filter(Boolean) : []
 
   const cfg = await config.secret()
   const model = cfg.model
@@ -296,39 +292,23 @@ async function moreCaptions(payload = {}) {
 
   const userText = [
     `宠物名字：${payload.petName || '未命名'}，物种：${payload.species || '未知'}，情绪：${expression}`,
-    `照片描述：${String(payload.summary || '').trim() || '请结合照片判断'}`,
-    `照片标签：${String(payload.tags || '').trim() || '无'}`,
     existing.length ? `已有文案：${existing.join('、')}` : '已有文案：无',
-    existingPlans.length ? `上一组建议：${existingPlans.join('、')}` : '',
-    '请观察照片，并给出与已有文案、上一组建议都不同的新文案和新方案。'
+    '请再写 5 条新的。'
   ].join('\n')
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const messages = [
         { role: 'system', content: `${CAPTION_BASE}\n${toneRule(payload.tone)}` },
-        { role: 'user', content: [
-          { type: 'image_url', image_url: { url: dataUrl } },
-          { type: 'text', text: userText }
-        ] }
+        { role: 'user', content: userText }
       ]
       if (attempt > 0) messages.push(fixAttempt())
-      const content = await callChat(messages, 120000)
+      const content = await callChat(messages, 45000)
       const obj = extractJson(content)
       const fresh = cleanCaptions(obj.captions).filter((c) => !existing.includes(c))
       if (!fresh.length) throw new Error('这次没想出新的文案，再点一次试试，也可以自己直接改')
-      const excluded = new Set([...existing, ...existingPlans])
-      const plans = cleanPlans(obj.plans, fresh)
-        .filter((plan) => !excluded.has(plan.text))
-        .slice(0, 3)
-      for (const text of fresh) {
-        if (plans.length >= 3) break
-        if (excluded.has(text) || plans.some((plan) => plan.text === text)) continue
-        plans.push({ text, template: ['bottom', 'band', 'top'][plans.length], reason: '' })
-      }
-      if (!plans.length) throw new Error('这次没想出新的方案，再点一次试试')
       db.logAiCall('more_captions', model, 'ok', null)
-      return { captions: fresh.slice(0, 5), plans }
+      return { captions: fresh.slice(0, 5), plans: cleanPlans(obj.plans, fresh) }
     } catch (err) {
       lastError = err
     }
