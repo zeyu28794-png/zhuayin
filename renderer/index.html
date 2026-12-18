@@ -12,7 +12,7 @@
   </div>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">爪</span>
+      <img class="brand-mark" src="assets/app-icon.png" alt="爪印" />
       <div class="brand-text">
         <div class="brand-name">爪印</div>
       </div>
@@ -39,36 +39,92 @@
 
   <main class="main">
     <section class="view is-active" id="view-studio">
-      <div class="view-head">
-        <div>
-          <h1>做一张表情包</h1>
-          <p class="view-meta" id="meta-studio">把灵感做成一张专属表情</p>
-        </div>
-      </div>
-
       <div class="studio">
+        <div class="studio-left">
         <div class="stage">
           <div class="canvas-wrap" id="drop-zone">
             <canvas id="canvas" width="1000" height="1000"></canvas>
-            <div class="canvas-empty" aria-hidden="true"><span class="canvas-empty-mark">爪</span><strong>准备好你的主角了吗？</strong><span>选一张照片，开始制作</span></div>
+            <div class="canvas-empty" aria-hidden="true">
+              <img class="sample-photo" src="assets/sample-pet.jpg" alt="" />
+              <div class="sample-speech">喵～点「选照片」，换你家的主角上场</div>
+            </div>
           </div>
-          <p class="stage-hint" id="stage-hint">支持直接把这照片拖进这个方块里，png / jpg / webp 都可以</p>
+          <p class="stage-hint" id="stage-hint"></p>
           <div class="stage-actions">
             <button class="btn" id="btn-pick-photo">选照片</button>
             <button class="btn" id="btn-pick-photo-2" hidden>换一张照片</button>
             <button class="btn btn-primary" id="btn-save-sticker" disabled>保存到表情包库</button>
           </div>
         </div>
+        <section class="pet-ownership" aria-label="照片归属">
+          <label class="block-title" for="sel-pet">这张照片属于谁</label>
+          <select class="input select" id="sel-pet" aria-label="选择宠物档案">
+            <option value="">不关联档案（直接填名字）</option>
+          </select>
+          <input class="input" id="inp-pet-name" maxlength="24" placeholder="或填写宠物名字（选填）" autocomplete="off" />
+        </section>
+        <section class="export-controls" aria-label="导出 PNG">
+          <span class="stage-export-label">导出 PNG</span>
+          <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
+          <button class="btn btn-sm" id="btn-export-800" disabled title="800 × 800，聊天里更清楚的大图">800 大图</button>
+        </section>
+        </div>
 
         <div class="studio-side">
-          <section class="pet-ownership" aria-label="照片归属">
-            <label class="block-title" for="inp-pet-name">这张照片属于谁</label>
-            <input class="input" id="inp-pet-name" maxlength="24" placeholder="填写宠物名字（选填）" autocomplete="off" />
+          <section class="cartoon-panel" aria-label="Q版爱宠表情包">
+            <div class="block-head">
+              <span class="block-title">Q版爱宠表情包</span>
+            </div>
+            <div class="cartoon-controls">
+              <label class="style-field">
+                <span class="style-label">画风</span>
+                <select class="input select" id="sel-cartoon-style" aria-label="卡通画风">
+                  <option value="doodle">软萌简笔</option>
+                  <option value="sticker">圆润贴纸</option>
+                  <option value="watercolor">水彩手绘</option>
+                </select>
+              </label>
+              <label class="style-field">
+                <span class="style-label">张数</span>
+                <select class="input select" id="sel-cartoon-count" aria-label="整套张数">
+                  <option value="1">1 张</option>
+                  <option value="6">6 张</option>
+                  <option value="9" selected>9 张</option>
+                  <option value="12">12 张</option>
+                </select>
+              </label>
+              <label class="style-field">
+                <span class="style-label">同时生成</span>
+                <select class="input select" id="sel-cartoon-parallel" aria-label="同时生成的张数">
+                  <option value="1">1 张（最稳）</option>
+                  <option value="2">2 张</option>
+                  <option value="3" selected>3 张（推荐）</option>
+                  <option value="4">4 张（最快）</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-primary btn-block" id="btn-cartoon" disabled>生成一套可爱表情</button>
+            <button class="btn btn-block btn-stop" id="btn-cartoon-stop" hidden>停止生成</button>
+            <p class="cartoon-unavailable" id="cartoon-unavailable" hidden>还没配置图像模型。到「设置」填写图像模型名并点「检测图像能力」，通过后这里就能用；也可以继续用左侧的真实照片版式，离线照样保存导出。</p>
+            <p class="cartoon-progress" id="cartoon-progress" hidden></p>
+            <p class="form-error" id="cartoon-error" hidden></p>
+            <div class="cartoon-preview" id="cartoon-preview" hidden>
+              <div class="grid-preview-head">
+                <span class="block-title">整套预览</span>
+                <span class="block-meta" id="cartoon-preview-meta"></span>
+              </div>
+              <canvas id="cartoon-canvas" width="960" height="960"></canvas>
+              <p class="cartoon-tip">点任意一格，可把它放到主画布继续改文案、版式或单张保存</p>
+              <div class="grid-preview-actions">
+                <button class="btn btn-sm btn-primary" id="btn-cartoon-save">整套存入表情包库</button>
+                <button class="btn btn-sm" id="btn-cartoon-clear">清除预览</button>
+              </div>
+            </div>
           </section>
           <div class="panel">
           <div class="panel-block">
             <div class="block-head">
-              <span class="block-title">AI 工作台</span>
+              <span class="block-title">照片版表情包</span>
               <span class="tag tag-expr" id="tag-expression" hidden></span>
               <span class="tag tag-tone" id="tag-tone" hidden></span>
             </div>
@@ -76,6 +132,7 @@
               <button class="btn btn-primary" id="btn-analyze" disabled>生成</button>
               <button class="btn" id="btn-more" hidden disabled>换三条</button>
             </div>
+            <p class="ai-unavailable" id="ai-unavailable" hidden>还没配置模型，AI 生成暂不可用。你也可以跳过 AI，直接在下方手写文案、选版式，照样能保存和导出。想用 AI 请到「设置」填写接口地址、模型名和 API Key。</p>
             <p class="form-error" id="ai-error" hidden></p>
             <div class="plans" id="plans"></div>
             <div class="caption-editor">
@@ -87,8 +144,30 @@
               <div class="templates" id="templates">
                 <button class="tmpl is-active" data-template="bottom">底部字幕</button>
                 <button class="tmpl" data-template="top">顶部大字</button>
-                <button class="tmpl" data-template="band">中间黑条</button>
                 <button class="tmpl" data-template="plain">纯图无字</button>
+              </div>
+              <div class="style-row">
+                <label class="style-field">
+                  <span class="style-label">字体</span>
+                  <select class="input select" id="sel-font" aria-label="字体">
+                    <option value="default">默认黑体</option>
+                    <option value="round">圆润</option>
+                    <option value="serif">宋体</option>
+                    <option value="heavy">超粗黑</option>
+                    <option value="mono">等宽</option>
+                  </select>
+                </label>
+                <label class="style-field">
+                  <span class="style-label">边框</span>
+                  <select class="input select" id="sel-border" aria-label="边框">
+                    <option value="none">无边框</option>
+                    <option value="white">白描边</option>
+                    <option value="ink">黑描边</option>
+                    <option value="cream">奶油框</option>
+                    <option value="mint">薄荷框</option>
+                    <option value="coral">珊瑚框</option>
+                  </select>
+                </label>
               </div>
             </div>
             <div class="ask">
@@ -102,11 +181,6 @@
           </div>
 
           </div>
-          <section class="export-controls" aria-label="导出 PNG">
-            <span class="stage-export-label">导出 PNG</span>
-            <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
-            <button class="btn btn-sm" id="btn-export-800" disabled title="800 × 800，聊天里更清楚的大图">800 大图</button>
-          </section>
         </div>
       </div>
     </section>
@@ -117,7 +191,10 @@
           <h1>表情包库</h1>
           <p class="view-meta" id="meta-library">正在读取…</p>
         </div>
-        <button class="btn btn-primary" id="btn-go-studio">再做一张</button>
+        <div class="library-head-actions">
+          <button class="btn" id="btn-export-wechat" disabled title="把当前筛选出的表情打包成微信表情开放平台目录结构">导出微信表情包目录</button>
+          <button class="btn btn-primary" id="btn-go-studio">再做一张</button>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -125,6 +202,26 @@
         <select class="input select" id="filter-pet">
           <option value="">全部宠物</option>
         </select>
+        <select class="input select" id="filter-emotion" aria-label="按情绪筛选">
+          <option value="">全部情绪</option>
+          <option value="得意">得意</option>
+          <option value="无语">无语</option>
+          <option value="震惊">震惊</option>
+          <option value="撒娇">撒娇</option>
+          <option value="生气">生气</option>
+          <option value="困了">困了</option>
+          <option value="开心">开心</option>
+          <option value="疑惑">疑惑</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+
+      <div class="series-section" id="series-section" hidden>
+        <div class="block-head">
+          <span class="block-title">成套系列</span>
+          <span class="block-meta" id="meta-series"></span>
+        </div>
+        <div class="series-grid" id="series-grid"></div>
       </div>
 
       <div class="grid" id="sticker-grid"></div>
@@ -191,7 +288,7 @@
         <label class="field">
           <span class="field-label">接口地址</span>
           <input class="input" id="s-base" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" autocomplete="off" />
-          <span class="field-help">填写兼容 OpenAI 的 /v1 接口地址，模型需支持图片输入。</span>
+          <span class="field-help">兼容 OpenAI 的接口地址：百炼填 https://dashscope.aliyuncs.com/compatible-mode/v1，火山方舟（豆包）填 https://ark.cn-beijing.volces.com/api/v3。文本模型需支持图片输入；图像模型需支持参考图。</span>
         </label>
 
         <label class="field">
@@ -206,12 +303,43 @@
           <span class="field-help">只存在本机，用系统加密存储，不写进数据库，也不写进日志。</span>
         </label>
 
+        <label class="field">
+          <span class="field-label">图像模型</span>
+          <input class="input" id="s-image-model" list="image-model-options" placeholder="qwen-image-3.0-pro" autocomplete="off" />
+          <datalist id="image-model-options">
+            <option value="qwen-image-3.0-pro"></option>
+            <option value="qwen-image-3.0"></option>
+            <option value="qwen-image-2.1-turbo"></option>
+            <option value="qwen-image-2.1-pro"></option>
+            <option value="qwen-image-2.0-pro"></option>
+            <option value="doubao-seedream-4-0-250828"></option>
+            <option value="doubao-seedream-4-5-251128"></option>
+            <option value="doubao-seedream-5-0-lite-260128"></option>
+            <option value="doubao-seedream-5-0-pro-260628"></option>
+            <option value="doubao-seedream-5-0-flash-260915"></option>
+            <option value="doubao-seedream-5-5-261028"></option>
+          </datalist>
+          <span class="field-help">生成 Q 版卡通形象用，走 /images/generations，且必须支持「图生图 / 参考图」才能保持同一只宠物。候选里既有百炼 qwen-image（2.1-turbo 最快最便宜、3.0 兼顾质量与速度），也有火山方舟豆包 Seedream（模型名须带日期后缀）；接口地址、模型、Key 必须同一地域。程序会按地址/模型名自动适配两家不兼容的参数。也可以填任意兼容该接口、支持参考图的模型名。出图按张计费、每张约十几秒。用火山方舟前须先在控制台左侧「开通管理」(ark.volcengine.com/region:cn-beijing/openManagement) 点「开通服务」，否则会报 ModelNotOpen；体验中心能免费试用，但 API 调用必须先开通。</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">出图尺寸</span>
+          <select class="input select" id="s-image-size">
+            <option value="1024x1024">1024 × 1024（最清晰，默认）</option>
+            <option value="768x768">768 × 768（更快）</option>
+            <option value="512x512">512 × 512（最快，细节略少）</option>
+          </select>
+          <span class="field-help">尺寸越小出图越快。表情成品是 240 / 800，512 也够用；若服务端报 400 不支持该尺寸，改回 1024 × 1024 即可。切到火山方舟时会自动映射到该平台允许的 1024 × 1024（5.0-lite / 4.5 为 2048 × 2048）。</span>
+        </label>
+
         <p class="form-error" id="settings-error" hidden></p>
 
         <div class="settings-actions">
           <button class="btn" id="btn-test">测试连接</button>
+          <button class="btn" id="btn-test-image">检测图像能力</button>
           <button class="btn btn-primary" id="btn-save-config">保存</button>
         </div>
+        <p class="image-probe-result" id="image-probe-result" hidden></p>
       </div>
 
       <div class="card card-logs">
@@ -230,6 +358,18 @@
       <div class="detail">
         <img class="detail-img" id="detail-img" alt="表情包" />
         <div class="detail-side">
+          <div class="detail-ownership">
+            <label class="field">
+              <span class="field-label">归属宠物</span>
+              <select class="input select" id="detail-pet" aria-label="归属宠物档案">
+                <option value="">不关联档案</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">或名字</span>
+              <input class="input" id="detail-pet-name" maxlength="24" placeholder="宠物名字（选填）" autocomplete="off" />
+            </label>
+          </div>
           <label class="field">
             <span class="field-label">文案</span>
             <input class="input" id="detail-text" maxlength="20" autocomplete="off" />
@@ -237,8 +377,30 @@
           <div class="templates" id="detail-templates">
             <button class="tmpl" data-template="bottom">底部字幕</button>
             <button class="tmpl" data-template="top">顶部大字</button>
-            <button class="tmpl" data-template="band">中间黑条</button>
             <button class="tmpl" data-template="plain">纯图无字</button>
+          </div>
+          <div class="style-row">
+            <label class="style-field">
+              <span class="style-label">字体</span>
+              <select class="input select" id="detail-font" aria-label="字体">
+                <option value="default">默认黑体</option>
+                <option value="round">圆润</option>
+                <option value="serif">宋体</option>
+                <option value="heavy">超粗黑</option>
+                <option value="mono">等宽</option>
+              </select>
+            </label>
+            <label class="style-field">
+              <span class="style-label">边框</span>
+              <select class="input select" id="detail-border" aria-label="边框">
+                <option value="none">无边框</option>
+                <option value="white">白描边</option>
+                <option value="ink">黑描边</option>
+                <option value="cream">奶油框</option>
+                <option value="mint">薄荷框</option>
+                <option value="coral">珊瑚框</option>
+              </select>
+            </label>
           </div>
           <div class="detail-meta" id="detail-meta"></div>
           <p class="form-error" id="detail-error" hidden></p>
@@ -246,10 +408,28 @@
       </div>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost-danger" id="btn-detail-delete">删除</button>
+        <button type="button" class="btn" id="btn-detail-export-wechat" title="打包成微信表情开放平台目录结构">导出微信目录</button>
         <button type="button" class="btn" id="btn-detail-export-240" title="240 × 240，微信表情开放平台要求的尺寸">导出 240</button>
         <button type="button" class="btn" id="btn-detail-export-800" title="800 × 800，聊天里更清楚的大图">导出 800</button>
         <button type="button" class="btn" id="btn-detail-close">关闭</button>
         <button type="button" class="btn btn-primary" id="btn-detail-save">保存修改</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog-series" id="dlg-series">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="series-title">成套系列</h2>
+      <p class="series-sub" id="series-sub"></p>
+      <div class="series-preview">
+        <canvas id="series-canvas" width="960" height="960"></canvas>
+      </div>
+      <div class="series-items" id="series-items"></div>
+      <p class="form-error" id="series-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost-danger" id="btn-series-delete">删除整个系列</button>
+        <button type="button" class="btn" id="btn-series-export-wechat">导出微信表情包目录</button>
+        <button type="button" class="btn" id="btn-series-close">关闭</button>
       </div>
     </div>
   </dialog>

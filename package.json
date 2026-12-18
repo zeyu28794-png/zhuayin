@@ -26,6 +26,7 @@
       "preload.js",
       "src/**/*",
       "renderer/**/*",
+      "build/icon.ico",
       "package.json"
     ],
     "win": {

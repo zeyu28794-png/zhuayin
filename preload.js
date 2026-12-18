@@ -16,6 +16,9 @@ contextBridge.exposeInMainWorld('api', {
   moreCaptions: (payload) => invoke('ai:captions', payload),
   editByChat: (payload) => invoke('ai:edit', payload),
   aiLogs: () => invoke('ai:logs'),
+  stylizePet: (payload) => invoke('ai:stylize', payload),
+  cartoonFrame: (payload) => invoke('ai:cartoon-frame', payload),
+  probeImage: () => invoke('ai:probe-image'),
 
   listPets: () => invoke('pet:list'),
   createPet: (name, species) => invoke('pet:create', name, species),
@@ -30,5 +33,12 @@ contextBridge.exposeInMainWorld('api', {
   updateSticker: (id, payload) => invoke('sticker:update', id, payload),
   removeSticker: (id) => invoke('sticker:remove', id),
   exportSticker: (payload) => invoke('sticker:export', payload),
+
+  listSeries: () => invoke('series:list'),
+  getSeries: (id) => invoke('series:get', id),
+  createSeries: (payload) => invoke('series:create', payload),
+  removeSeries: (id) => invoke('series:remove', id),
+  exportWechat: (payload) => invoke('export:wechat', payload),
+
   pathForFile: (file) => webUtils.getPathForFile(file)
 })
