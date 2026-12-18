@@ -8,6 +8,9 @@ const ai = require('./src/ai')
 
 let win = null
 
+// Keep source runs, packaged builds, and the desktop shortcut on the same data folder.
+app.setName('爪印')
+
 const IMAGE_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -15,6 +18,7 @@ const IMAGE_TYPES = {
   '.webp': 'image/webp'
 }
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+const MAX_BACKGROUND_BYTES = 16 * 1024 * 1024
 
 function createWindow() {
   win = new BrowserWindow({
@@ -92,10 +96,40 @@ async function pickPhoto(sourcePath) {
   }
 }
 
+async function pickBackground() {
+  const res = await dialog.showOpenDialog(win, {
+    title: '选择背景图片',
+    buttonLabel: '使用这张图片',
+    properties: ['openFile'],
+    filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
+  })
+  if (res.canceled || !res.filePaths.length) return null
+
+  const source = res.filePaths[0]
+  const ext = path.extname(source).toLowerCase()
+  if (!IMAGE_TYPES[ext]) throw new Error('背景图片仅支持 PNG、JPG、WebP 格式')
+  const stat = fs.statSync(source)
+  if (stat.size > MAX_BACKGROUND_BYTES) {
+    throw new Error('背景图片请控制在 16 MB 以内')
+  }
+
+  const target = path.join(storeDir('backgrounds'), `${crypto.randomUUID()}${ext}`)
+  fs.copyFileSync(source, target)
+  try {
+    return await config.setBackground(target)
+  } catch (err) {
+    fs.rmSync(target, { force: true })
+    throw err
+  }
+}
+
 function readPhoto(photoPath) {
-  const root = app.getPath('userData')
+  const root = path.resolve(storeDir('photos'))
   const resolved = path.resolve(String(photoPath || ''))
-  if (!resolved.startsWith(path.resolve(root))) throw new Error('照片路径不合法')
+  const relative = path.relative(root, resolved)
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    throw new Error('照片路径不合法')
+  }
   if (!fs.existsSync(resolved)) throw new Error('原照片找不到了，可能已被移动或删除')
   return toDataUrl(resolved)
 }
@@ -148,6 +182,8 @@ async function exportSticker(payload = {}) {
 function registerIpc() {
   handle('config:get', () => config.status())
   handle('config:save', (payload) => config.save(payload))
+  handle('background:pick', () => pickBackground())
+  handle('background:reset', () => config.setBackground(''))
   handle('ai:test', () => ai.testConnection())
   handle('ai:analyze', (payload) => ai.analyzePhoto(payload || {}))
   handle('ai:captions', (payload) => ai.moreCaptions(payload || {}))
@@ -169,14 +205,25 @@ function registerIpc() {
   handle('sticker:export', (payload) => exportSticker(payload))
 }
 
-app.whenReady().then(() => {
-  db.init()
-  registerIpc()
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+const hasSingleInstance = app.requestSingleInstanceLock()
+if (!hasSingleInstance) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (!win) return
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
   })
-})
+  app.whenReady().then(() => {
+    db.init()
+    registerIpc()
+    createWindow()
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
 
 app.on('window-all-closed', () => {
   db.close()
