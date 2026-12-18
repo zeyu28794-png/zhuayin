@@ -3,7 +3,7 @@ const db = require('./db')
 
 const EXPRESSIONS = ['得意', '无语', '震惊', '撒娇', '生气', '困了', '开心', '疑惑', '其他']
 
-// 语气档位：只改提示词里的口吻要求，不动其它字段
+// 语气档位由模型开盒时选择；后续生成沿用该语气。
 const TONES = {
   savage: '语气档位：毒舌。像宠物在阴阳怪气地吐槽主人，可以扎心、可以冷嘲热讽，但不骂人、不低俗、不涉及外貌和身材攻击。',
   cute: '语气档位：卖萌。软糯、撒娇、带一点小委屈或小骄傲，可以多用「嘛」「啦」「哼」这类语气词，但不要写 emoji 和颜文字。',
@@ -14,6 +14,8 @@ const BASE_PROMPT = [
   '你是宠物表情包文案助手，专门给家猫家狗做聊天表情包。只输出一个 JSON 对象，不要解释、不要 Markdown 代码块。',
   '字段定义：',
   'expression：这张照片里宠物最主要的情绪，只能取以下之一：得意、无语、震惊、撒娇、生气、困了、开心、疑惑。判断不了给其他。',
+  'tone：结合宠物表情、姿态和场景自动挑一种最合适的文案语气，只能取 savage（毒舌）、cute（卖萌）或 neutral（无攻击性）；不要固定偏向某一种，按照片来判断。',
+  '文案和版式理由都必须符合 tone 对应的语气。',
   'summary：一句话说清照片里宠物在干什么，不超过 20 个字，不要评价。',
   'captions：5 条可以直接印在表情包上的短文案，每条 4 到 10 个汉字，口吻像宠物本人在说话，要有个性、不重复、不低俗，不要加引号和句号。',
   'plans：3 条推荐文案 + 版式建议，每套 {"text":"4 到 10 字文案","template":"bottom|top|band|plain","reason":"为什么这样配，10 字以内"}。template 只是建议、不强制使用，三条 text 不要重复，优先从 captions 里挑。',
@@ -25,7 +27,7 @@ const FEW_SHOT = [
   {
     role: 'assistant',
     content:
-      '{"expression":"无语","summary":"一只橘猫趴在键盘上盯着镜头","captions":["我先睡为敬","这个位置归我","等你很久了","今天不想上班","再看一眼试试"],"tags":"键盘,橘猫,摆烂,工位"}'
+      '{"expression":"无语","tone":"savage","summary":"一只橘猫趴在键盘上盯着镜头","captions":["我先睡为敬","这个位置归我","等你很久了","今天不想上班","再看一眼试试"],"tags":"键盘,橘猫,摆烂,工位"}'
   }
 ]
 
@@ -57,13 +59,13 @@ const AGENT_PROMPT = [
 function buildAgentUserText(payload) {
   const ctx = payload.context || {}
   const template = TEMPLATE_LABEL[ctx.template] || TEMPLATE_LABEL.bottom
-  const tone = TONES[ctx.tone] ? ctx.tone : 'savage'
-  const toneLabel = tone === 'savage' ? '毒舌' : tone === 'cute' ? '卖萌' : '无攻击性'
+  const tone = TONES[ctx.tone] ? ctx.tone : ''
+  const toneLabel = tone === 'savage' ? '毒舌' : tone === 'cute' ? '卖萌' : tone === 'neutral' ? '无攻击性' : '未开盒，按照片自动选择'
   const existing = Array.isArray(ctx.captions) ? ctx.captions.slice(0, 6) : []
   return [
     `当前文案：${ctx.text || '（空）'}`,
     `当前版式：${template}（${ctx.template || 'bottom'}）`,
-    `当前语气：${toneLabel}（${tone}）`,
+    `当前语气：${toneLabel}${tone ? `（${tone}）` : ''}`,
     `宠物情绪：${ctx.expression || '未知'}`,
     `画面描述：${ctx.summary || '无'}`,
     `已有文案：${existing.length ? existing.join('、') : '无'}`,
@@ -231,7 +233,7 @@ function cleanCaptions(list) {
 function buildAnalyzeMessages(dataUrl, payload, isRetry) {
   const who = `宠物名字：${payload.petName || '未命名'}，物种：${payload.species || '未知'}`
   const messages = [
-    { role: 'system', content: `${BASE_PROMPT}\n${toneRule(payload.tone)}` },
+    { role: 'system', content: BASE_PROMPT },
     ...FEW_SHOT,
     {
       role: 'user',
@@ -264,6 +266,7 @@ async function analyzePhoto(payload = {}) {
       db.logAiCall('analyze_photo', model, 'ok', null)
       return {
         expression: EXPRESSIONS.includes(obj.expression) ? obj.expression : '其他',
+        tone: TONES[obj.tone] ? obj.tone : 'savage',
         summary: String(obj.summary || '').trim().slice(0, 40),
         captions,
         plans,
@@ -279,9 +282,13 @@ async function analyzePhoto(payload = {}) {
 }
 
 async function moreCaptions(payload = {}) {
+  const dataUrl = String(payload.dataUrl || '')
+  if (!/^data:image\/[a-z+]+;base64,/i.test(dataUrl)) throw new Error('照片读取失败，请重新选一张')
+  if (dataUrl.length > 14 * 1024 * 1024) throw new Error('照片太大了，请压缩到 8 MB 以内再试')
   const expression = String(payload.expression || '').trim() || '其他'
   const existing = Array.isArray(payload.existing) ? payload.existing.map((s) => String(s).trim()).filter(Boolean) : []
   if (existing.length > 12) existing.splice(12)
+  const existingPlans = Array.isArray(payload.existingPlans) ? payload.existingPlans.map((s) => String(s).trim()).filter(Boolean) : []
 
   const cfg = await config.secret()
   const model = cfg.model
@@ -289,23 +296,39 @@ async function moreCaptions(payload = {}) {
 
   const userText = [
     `宠物名字：${payload.petName || '未命名'}，物种：${payload.species || '未知'}，情绪：${expression}`,
+    `照片描述：${String(payload.summary || '').trim() || '请结合照片判断'}`,
+    `照片标签：${String(payload.tags || '').trim() || '无'}`,
     existing.length ? `已有文案：${existing.join('、')}` : '已有文案：无',
-    '请再写 5 条新的。'
+    existingPlans.length ? `上一组建议：${existingPlans.join('、')}` : '',
+    '请观察照片，并给出与已有文案、上一组建议都不同的新文案和新方案。'
   ].join('\n')
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const messages = [
         { role: 'system', content: `${CAPTION_BASE}\n${toneRule(payload.tone)}` },
-        { role: 'user', content: userText }
+        { role: 'user', content: [
+          { type: 'image_url', image_url: { url: dataUrl } },
+          { type: 'text', text: userText }
+        ] }
       ]
       if (attempt > 0) messages.push(fixAttempt())
-      const content = await callChat(messages, 45000)
+      const content = await callChat(messages, 120000)
       const obj = extractJson(content)
       const fresh = cleanCaptions(obj.captions).filter((c) => !existing.includes(c))
       if (!fresh.length) throw new Error('这次没想出新的文案，再点一次试试，也可以自己直接改')
+      const excluded = new Set([...existing, ...existingPlans])
+      const plans = cleanPlans(obj.plans, fresh)
+        .filter((plan) => !excluded.has(plan.text))
+        .slice(0, 3)
+      for (const text of fresh) {
+        if (plans.length >= 3) break
+        if (excluded.has(text) || plans.some((plan) => plan.text === text)) continue
+        plans.push({ text, template: ['bottom', 'band', 'top'][plans.length], reason: '' })
+      }
+      if (!plans.length) throw new Error('这次没想出新的方案，再点一次试试')
       db.logAiCall('more_captions', model, 'ok', null)
-      return { captions: fresh.slice(0, 5), plans: cleanPlans(obj.plans, fresh) }
+      return { captions: fresh.slice(0, 5), plans }
     } catch (err) {
       lastError = err
     }

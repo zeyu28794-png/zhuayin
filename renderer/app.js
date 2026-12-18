@@ -1,5 +1,6 @@
 const host = window.api
 const $ = (sel) => document.querySelector(sel)
+const TONE_LABELS = { savage: '毒舌', cute: '卖萌', neutral: '无攻击性' }
 
 function el(tag, cls, text) {
   const node = document.createElement(tag)
@@ -24,7 +25,7 @@ const state = {
   plans: [],
   chatHistory: [],
   chatProposals: [],
-  tone: 'savage',
+  tone: '',
   detail: null,
   detailTemplate: 'bottom',
   confirmHandler: null,
@@ -87,6 +88,7 @@ function openConfirm(title, text, handler) {
 }
 
 function switchView(name) {
+  document.body.classList.toggle('studio-fit', name === 'studio')
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === name))
   document.querySelectorAll('.view').forEach((view) => {
     view.classList.toggle('is-active', view.id === 'view-' + name)
@@ -98,15 +100,77 @@ function switchView(name) {
 async function loadConfig() {
   try {
     state.config = await host.getConfig()
+    applyBackground(state.config.backgroundPath)
   } catch (err) {
     toast(err.message, 'error')
+    applyBackground('')
   }
   renderConfigState()
   updateActions()
 }
 
+function applyBackground(backgroundPath) {
+  const layer = $('#custom-background-layer')
+  const image = $('#custom-background-image')
+  const preview = $('#background-preview')
+  const previewImage = $('#background-preview-image')
+  const label = $('#background-preview-label')
+  const meta = $('#meta-background')
+
+  if (backgroundPath) {
+    const src = fileUrl(backgroundPath)
+    image.src = src
+    layer.hidden = false
+    previewImage.src = src
+    previewImage.hidden = false
+    preview.classList.remove('is-default')
+    preview.classList.add('is-custom')
+    label.textContent = '自定义背景预览'
+    meta.textContent = '正在使用自定义背景图片'
+    return
+  }
+
+  image.removeAttribute('src')
+  layer.hidden = true
+  previewImage.removeAttribute('src')
+  previewImage.hidden = true
+  preview.classList.remove('is-custom')
+  preview.classList.add('is-default')
+  label.textContent = '默认背景图案'
+  meta.textContent = '当前使用默认背景图案'
+}
+
+async function chooseBackground() {
+  const button = $('#btn-pick-background')
+  setBusy(button, true, '选择中…')
+  try {
+    const next = await host.pickBackground()
+    if (!next) return
+    state.config = next
+    applyBackground(state.config.backgroundPath)
+    toast('背景图片已更换', 'success')
+  } catch (err) {
+    toast(err.message, 'error')
+  } finally {
+    setBusy(button, false)
+  }
+}
+
+async function resetBackground() {
+  const button = $('#btn-reset-background')
+  setBusy(button, true, '恢复中…')
+  try {
+    state.config = await host.resetBackground()
+    applyBackground('')
+    toast('已恢复默认背景', 'success')
+  } catch (err) {
+    toast(err.message, 'error')
+  } finally {
+    setBusy(button, false)
+  }
+}
+
 function renderConfigState() {
-  const ready = state.config.configured
   $('#s-base').value = state.config.baseUrl || ''
   $('#s-model').value = state.config.model || ''
   $('#s-key').value = ''
@@ -115,9 +179,6 @@ function renderConfigState() {
     : state.config.hasKey
       ? '还没填完整：接口地址或模型名为空'
       : '模型未配置，看图出文案用不了'
-  $('#ai-desc').textContent = ready
-    ? '模型会先判断照片里宠物的情绪，再给 5 条能直接印上去的文案。'
-    : '还没有配置模型。可以先去「设置」填接口和 Key，或者直接自己写文案。'
 }
 
 async function saveConfig() {
@@ -205,13 +266,12 @@ async function loadLogs() {
 /* ---------------- 制作 ---------------- */
 
 function redraw() {
+  $('#drop-zone').classList.toggle('has-photo', Boolean(state.image))
   drawSticker(canvas, { image: state.image, text: state.text, template: state.template })
 }
 
-function currentPet() {
-  const id = $('#sel-pet').value
-  if (!id) return null
-  return state.pets.find((p) => String(p.id) === id) || null
+function currentPetName() {
+  return $('#inp-pet-name').value.trim()
 }
 
 function updateActions() {
@@ -221,7 +281,9 @@ function updateActions() {
   $('#btn-export-240').disabled = !hasPhoto
   $('#btn-export-800').disabled = !hasPhoto
   $('#btn-analyze').disabled = !hasPhoto || !ready
-  $('#btn-more').disabled = !ready || state.captions.length === 0
+  const hasCaptions = state.captions.length > 0
+  $('#btn-more').hidden = !hasPhoto || !hasCaptions
+  $('#btn-more').disabled = !hasPhoto || !ready || !hasCaptions
   $('#btn-chat').disabled = !hasPhoto || !ready
   $('#btn-pick-photo').hidden = hasPhoto
   $('#btn-pick-photo-2').hidden = !hasPhoto
@@ -255,14 +317,15 @@ async function choosePhoto(sourcePath) {
   state.expression = ''
   state.summary = ''
   state.tags = ''
+  state.tone = ''
   state.captions = []
   state.plans = []
   state.chatHistory = []
   state.chatProposals = []
   renderChatProposals()
   renderPlans()
-  setAskHint('一句话改图：模型把这句话翻译成对文案和版式的操作')
   $('#tag-expression').hidden = true
+  $('#tag-tone').hidden = true
   $('#stage-hint').textContent = `${picked.fileName}　·　${(picked.size / 1024).toFixed(0)} KB　·　原图已复制到本机`
   redraw()
   updateActions()
@@ -273,16 +336,16 @@ async function analyzePhoto() {
   const error = $('#ai-error')
   error.hidden = true
   const button = $('#btn-analyze')
-  setBusy(button, true, '看图识物中…')
-  const pet = currentPet()
+  setBusy(button, true, '生成中…')
+  const petName = currentPetName()
   try {
     const res = await host.analyzePhoto({
       dataUrl: state.photo.dataUrl,
-      petName: pet ? pet.name : '',
-      species: pet ? pet.species : '',
-      tone: state.tone
+      petName,
+      species: '',
     })
     state.expression = res.expression
+    state.tone = TONE_LABELS[res.tone] ? res.tone : 'savage'
     state.summary = res.summary
     state.tags = res.tags
     state.captions = res.captions
@@ -296,7 +359,7 @@ async function analyzePhoto() {
       updateActions()
       renderPlans()
     }
-    toast(`看出来是「${res.expression}」，文案已生成`, 'success')
+    toast(`生成结果：${res.expression} · ${TONE_LABELS[state.tone]}`, 'success')
     loadLogs()
   } catch (err) {
     error.textContent = err.message
@@ -310,27 +373,36 @@ async function analyzePhoto() {
 }
 
 async function moreCaptions() {
+  if (!state.photo || !state.captions.length) {
+    toast('先生成一组文案，再换三条', 'error')
+    return
+  }
   const error = $('#ai-error')
   error.hidden = true
   const button = $('#btn-more')
-  setBusy(button, true, '再想…')
-  const pet = currentPet()
+  setBusy(button, true, '生成中…')
+  const petName = currentPetName()
   try {
     const res = await host.moreCaptions({
+      dataUrl: state.photo.dataUrl,
       expression: state.expression,
+      summary: state.summary,
+      tags: state.tags,
       existing: state.captions,
-      petName: pet ? pet.name : '',
-      species: pet ? pet.species : '',
+      existingPlans: state.plans.map((plan) => plan.text),
+      petName,
+      species: '',
       tone: state.tone
     })
     state.captions = state.captions.concat(res.captions).slice(0, 12)
-    state.plans = res.plans && res.plans.length ? res.plans : state.plans
+    if (res.plans && res.plans.length) state.plans = res.plans
     renderPlans()
-    toast(`换了 ${state.plans.length} 套文案建议`, 'success')
+    toast('已换成 3 条新文案', 'success')
     loadLogs()
   } catch (err) {
     error.textContent = err.message
     error.hidden = false
+    toast(err.message, 'error')
   } finally {
     setBusy(button, false)
     updateActions()
@@ -339,24 +411,22 @@ async function moreCaptions() {
 
 function renderExpression() {
   const tag = $('#tag-expression')
+  const toneTag = $('#tag-tone')
   if (!state.expression) {
     tag.hidden = true
+    toneTag.hidden = true
     return
   }
   tag.textContent = state.expression
   tag.hidden = false
-  $('#ai-desc').textContent = state.summary
-    ? `${state.summary}${state.tags ? '　·　' + state.tags : ''}`
-    : '模型看完了这张照片。'
+  toneTag.textContent = `AI 选了 · ${TONE_LABELS[state.tone] || '毒舌'}`
+  toneTag.hidden = false
 }
 
 function renderPlans() {
   const box = $('#plans')
   box.innerHTML = ''
-  if (!state.plans.length) {
-    box.appendChild(el('p', 'plans-empty', '识别之后这里会出现 3 条文案，点一条只换文案；版式自己点下面的按钮。'))
-    return
-  }
+  if (!state.plans.length) return
   for (const plan of state.plans) {
     const card = el('button', 'plan')
     card.type = 'button'
@@ -385,11 +455,12 @@ function setTemplate(template) {
   redraw()
 }
 
-function setTone(tone) {
+function setTone(tone, changedFromChat = false) {
   state.tone = tone
-  document.querySelectorAll('#tones .tmpl').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.tone === tone)
-  })
+  const toneTag = $('#tag-tone')
+  toneTag.textContent = `${changedFromChat ? '按要求切换' : 'AI 选了'} · ${TONE_LABELS[tone] || '毒舌'}`
+  toneTag.hidden = false
+  updateActions()
 }
 
 /* ---------------- 一句话改图（工具调用） ---------------- */
@@ -397,10 +468,6 @@ function setTone(tone) {
 function templateLabel(template) {
   const btn = document.querySelector(`#templates .tmpl[data-template="${template}"]`)
   return btn ? btn.textContent : template
-}
-
-function setAskHint(text) {
-  $('#chat-hint').textContent = text
 }
 
 function applyActions(actions) {
@@ -416,8 +483,8 @@ function applyActions(actions) {
       setTemplate(args.template)
       done.push(`版式换成「${templateLabel(args.template)}」`)
     } else if (action.tool === 'set_tone') {
-      setTone(args.tone)
-      done.push(`语气切到「${document.querySelector('#tones .tmpl.is-active').textContent}」`)
+      setTone(args.tone, true)
+      done.push(`语气切到「${TONE_LABELS[args.tone] || '毒舌'}」`)
     } else if (action.tool === 'new_plans') {
       state.plans = args.plans
       renderPlans()
@@ -447,7 +514,6 @@ async function sendChat() {
 
   const button = $('#btn-chat')
   setBusy(button, true, '改…')
-  setAskHint('正在理解这句话…')
 
   try {
     const res = await host.editByChat({
@@ -472,12 +538,10 @@ async function sendChat() {
     state.chatProposals = res.proposals || []
     renderChatProposals()
     input.value = ''
-    setAskHint(res.reply || '我结合照片准备了几种改法，选一套试试。')
     loadLogs()
   } catch (err) {
     error.textContent = err.message
     error.hidden = false
-    setAskHint('这句话没改成，换个说法再试')
     loadLogs()
   } finally {
     setBusy(button, false)
@@ -499,7 +563,7 @@ function renderChatProposals() {
       applyActions(proposal.actions)
       state.chatProposals = []
       renderChatProposals()
-      setAskHint(`已应用「${proposal.title}」，可继续告诉我想怎么微调。`)
+      toast(`已应用「${proposal.title}」`, 'success')
     })
     box.appendChild(button)
   }
@@ -510,11 +574,11 @@ async function saveSticker() {
   if (!state.photo) return
   const button = $('#btn-save-sticker')
   setBusy(button, true, '保存中…')
-  const pet = currentPet()
   try {
     const png = canvas.toDataURL('image/png')
     await host.saveSticker({
-      pet_id: pet ? pet.id : null,
+      pet_id: null,
+      pet_name_override: currentPetName(),
       photo_path: state.photo.photoPath,
       text: state.text,
       template: state.template,
@@ -717,30 +781,21 @@ async function loadPets() {
   renderPetSelects()
   renderPetList()
   $('#meta-pets').textContent = `共 ${state.pets.length} 个档案`
-  $('#meta-pet').textContent = state.pets.length ? '选一个档案，表情包会按宠物归档' : '还没有宠物档案'
 }
 
 function renderPetSelects() {
-  const select = $('#sel-pet')
   const filter = $('#filter-pet')
-  const current = select.value
   const currentFilter = filter.value
 
-  select.innerHTML = ''
-  select.appendChild(el('option', null, '不指定宠物')).value = ''
   filter.innerHTML = ''
   filter.appendChild(el('option', null, '全部宠物')).value = ''
 
   for (const pet of state.pets) {
     const label = `${pet.name}（${pet.species}）`
-    const opt = el('option', null, label)
-    opt.value = String(pet.id)
-    select.appendChild(opt)
     const opt2 = el('option', null, label)
     opt2.value = String(pet.id)
     filter.appendChild(opt2)
   }
-  if (current) select.value = current
   filter.value = currentFilter || state.petId || ''
 }
 
@@ -772,20 +827,28 @@ function renderPetList() {
 
 async function addPet() {
   const input = $('#pet-name')
+  const speciesInput = $('#pet-species')
   const name = input.value.trim()
+  const species = speciesInput.value.trim()
   if (!name) {
     toast('先填一个宠物名字', 'error')
     input.focus()
     return
   }
+  if (!species) {
+    toast('填写一下宠物类别', 'error')
+    speciesInput.focus()
+    return
+  }
   const button = $('#btn-add-pet')
   setBusy(button, true, '添加中…')
   try {
-    const pet = await host.createPet(name, $('#pet-species').value)
+    const pet = await host.createPet(name, species)
     input.value = ''
+    speciesInput.value = ''
     toast(`已添加「${pet.name}」`, 'success')
     await loadPets()
-    $('#sel-pet').value = String(pet.id)
+    $('#inp-pet-name').value = pet.name
   } catch (err) {
     toast(err.message, 'error')
   } finally {
@@ -811,10 +874,6 @@ function bindEvents() {
   $('#btn-save-sticker').addEventListener('click', saveSticker)
   $('#btn-export-240').addEventListener('click', (e) => exportNow(240, e.currentTarget))
   $('#btn-export-800').addEventListener('click', (e) => exportNow(800, e.currentTarget))
-
-  document.querySelectorAll('#tones .tmpl').forEach((btn) => {
-    btn.addEventListener('click', () => setTone(btn.dataset.tone))
-  })
 
   $('#btn-chat').addEventListener('click', sendChat)
   $('#inp-chat').addEventListener('keydown', (e) => {
@@ -872,6 +931,9 @@ function bindEvents() {
   $('#pet-name').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') addPet()
   })
+  $('#pet-species').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addPet()
+  })
 
   $('#btn-detail-close').addEventListener('click', () => $('#dlg-sticker').close())
   $('#btn-detail-save').addEventListener('click', saveDetail)
@@ -923,6 +985,8 @@ function bindEvents() {
 
   $('#btn-save-config').addEventListener('click', saveConfig)
   $('#btn-test').addEventListener('click', testConnection)
+  $('#btn-pick-background').addEventListener('click', chooseBackground)
+  $('#btn-reset-background').addEventListener('click', resetBackground)
 }
 
 async function init() {

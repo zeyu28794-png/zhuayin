@@ -17,6 +17,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_pet_name ON pet(name);
 CREATE TABLE IF NOT EXISTS sticker (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   pet_id      INTEGER REFERENCES pet(id) ON DELETE SET NULL,
+  pet_name_override TEXT,
   photo_path  TEXT,
   text        TEXT NOT NULL DEFAULT '',
   template    TEXT NOT NULL DEFAULT 'bottom',
@@ -50,6 +51,10 @@ function init() {
   db.exec('PRAGMA journal_mode = WAL;')
   db.exec('PRAGMA foreign_keys = ON;')
   db.exec(SCHEMA)
+  const stickerColumns = db.prepare('PRAGMA table_info(sticker)').all().map((column) => column.name)
+  if (!stickerColumns.includes('pet_name_override')) {
+    db.exec('ALTER TABLE sticker ADD COLUMN pet_name_override TEXT')
+  }
   return file
 }
 
@@ -75,9 +80,11 @@ function listPets() {
 
 function createPet(rawName, rawSpecies) {
   const name = String(rawName == null ? '' : rawName).trim()
-  const species = String(rawSpecies == null ? '猫' : rawSpecies).trim() || '猫'
+  const species = String(rawSpecies == null ? '' : rawSpecies).trim()
   if (!name) throw new Error('宠物名字不能为空')
   if (name.length > 12) throw new Error('宠物名字不要超过 12 个字')
+  if (!species) throw new Error('宠物类别不能为空')
+  if (species.length > 20) throw new Error('宠物类别不要超过 20 个字')
   const dup = db.prepare('SELECT id FROM pet WHERE name = ?').get(name)
   if (dup) throw new Error(`已经有叫「${name}」的档案了，换个名字吧`)
   const info = db.prepare('INSERT INTO pet (name, species, created_at) VALUES (?, ?, ?)').run(name, species, now())
@@ -96,7 +103,8 @@ function deletePet(id) {
 /* ---------------- 表情包 ---------------- */
 
 const LIST_SQL = `SELECT s.id, s.pet_id, s.photo_path, s.text, s.template, s.expression, s.tags,
-                         s.file_path, s.created_at, s.updated_at, p.name AS pet_name
+                         s.file_path, s.created_at, s.updated_at,
+                         COALESCE(p.name, NULLIF(s.pet_name_override, '')) AS pet_name
                     FROM sticker s
                     LEFT JOIN pet p ON p.id = s.pet_id
                    WHERE s.deleted_at IS NULL`
@@ -129,6 +137,7 @@ function createSticker(payload = {}) {
   const template = String(payload.template || 'bottom')
   const expression = String(payload.expression || '').trim() || null
   const tags = String(payload.tags || '').trim() || null
+  const petName = String(payload.pet_name_override || '').trim().slice(0, 24) || null
   const filePath = String(payload.file_path || '').trim()
   if (!filePath) throw new Error('表情包图片没有生成成功，请重试')
   const petId = payload.pet_id ? Number(payload.pet_id) : null
@@ -139,10 +148,10 @@ function createSticker(payload = {}) {
   const stamp = now()
   const info = db
     .prepare(
-      `INSERT INTO sticker (pet_id, photo_path, text, template, expression, tags, file_path, created_at, updated_at, deleted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+      `INSERT INTO sticker (pet_id, pet_name_override, photo_path, text, template, expression, tags, file_path, created_at, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`
     )
-    .run(petId, String(payload.photo_path || '') || null, text, template, expression, tags, filePath, stamp, stamp)
+    .run(petId, petName, String(payload.photo_path || '') || null, text, template, expression, tags, filePath, stamp, stamp)
   return getSticker(Number(info.lastInsertRowid))
 }
 

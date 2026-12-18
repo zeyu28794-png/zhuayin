@@ -56,7 +56,7 @@ async function read() {
   } else if (raw.apiKeyPlain) {
     apiKey = raw.apiKeyPlain
   }
-  cache = { baseUrl: raw.baseUrl || '', model: raw.model || '', apiKey }
+  cache = { baseUrl: raw.baseUrl || '', model: raw.model || '', apiKey, backgroundPath: raw.backgroundPath || '' }
   return cache
 }
 
@@ -86,6 +86,7 @@ async function save(payload = {}) {
   const apiKey = incoming || current.apiKey
 
   const data = { baseUrl, model }
+  if (current.backgroundPath) data.backgroundPath = current.backgroundPath
   if (apiKey) {
     const encrypted = await encryptKey(apiKey)
     if (encrypted) data.apiKeyEnc = encrypted
@@ -96,11 +97,27 @@ async function save(payload = {}) {
   return status()
 }
 
+async function setBackground(backgroundPath) {
+  let raw = {}
+  try {
+    raw = JSON.parse(fs.readFileSync(configFile(), 'utf8'))
+  } catch {
+    raw = {}
+  }
+  const nextPath = String(backgroundPath || '').trim()
+  if (nextPath) raw.backgroundPath = nextPath
+  else delete raw.backgroundPath
+  fs.writeFileSync(configFile(), JSON.stringify(raw, null, 2), 'utf8')
+  cache = null
+  return status()
+}
+
 async function status() {
   const cfg = await read()
   return {
     baseUrl: cfg.baseUrl,
     model: cfg.model,
+    backgroundPath: cfg.backgroundPath,
     hasKey: Boolean(cfg.apiKey),
     configured: Boolean(cfg.baseUrl && cfg.model && cfg.apiKey),
     encrypted: await encryptionReady()
@@ -111,4 +128,4 @@ async function secret() {
   return read()
 }
 
-module.exports = { status, save, secret }
+module.exports = { status, save, setBackground, secret }
