@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: file:" />
+  <title>爪印</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">爪</span>
+      <div class="brand-text">
+        <div class="brand-name">爪印</div>
+        <div class="brand-sub">宠物表情包工厂</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab is-active" data-view="studio">制作</button>
+      <button class="tab" data-view="library">表情包库</button>
+      <button class="tab" data-view="pets">宠物</button>
+      <button class="tab" data-view="settings">设置</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="view is-active" id="view-studio">
+      <div class="view-head">
+        <div>
+          <h1>做一张表情包</h1>
+          <p class="view-meta" id="meta-studio">选一张照片，让模型看图给文案，再自己改到满意</p>
+        </div>
+      </div>
+
+      <div class="studio">
+        <div class="stage">
+          <div class="canvas-wrap" id="drop-zone">
+            <canvas id="canvas" width="1000" height="1000"></canvas>
+          </div>
+          <p class="stage-hint" id="stage-hint">支持直接把这照片拖进这个方块里，png / jpg / webp 都可以</p>
+          <div class="stage-actions">
+            <button class="btn" id="btn-pick-photo">选照片</button>
+            <button class="btn" id="btn-pick-photo-2" hidden>换一张照片</button>
+            <button class="btn btn-primary" id="btn-save-sticker" disabled>保存到表情包库</button>
+          </div>
+          <div class="stage-actions stage-actions-sub">
+            <span class="stage-export-label">导出 PNG</span>
+            <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
+            <button class="btn btn-sm" id="btn-export-800" disabled title="800 × 800，聊天里更清楚的大图">800 大图</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-block">
+            <div class="block-head">
+              <span class="block-title">这张照片属于</span>
+              <span class="block-meta" id="meta-pet">还没有宠物档案</span>
+            </div>
+            <select class="input select" id="sel-pet">
+              <option value="">不指定宠物</option>
+            </select>
+          </div>
+
+          <div class="panel-block">
+            <div class="block-head">
+              <span class="block-title">AI 工作台</span>
+              <span class="tag tag-expr" id="tag-expression" hidden></span>
+            </div>
+            <p class="block-desc" id="ai-desc">先识别照片的情绪，给 3 套文案与版式建议；版式仍由你自己定，也可以直接说想怎么改。</p>
+            <div class="tones" id="tones" role="group" aria-label="文案语气">
+              <span class="tones-label">语气</span>
+              <button class="tmpl is-active" type="button" data-tone="savage">毒舌</button>
+              <button class="tmpl" type="button" data-tone="cute">卖萌</button>
+              <button class="tmpl" type="button" data-tone="neutral">无攻击性</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="btn-analyze" disabled>识图并给 3 套方案</button>
+              <button class="btn" id="btn-more" disabled>换三条</button>
+            </div>
+            <p class="form-error" id="ai-error" hidden></p>
+            <div class="plans" id="plans"></div>
+            <p class="privacy-note">使用识图或 AI 改图时，照片会发送到设置中配置的模型服务；手动制作不会发送。</p>
+            <div class="ask">
+              <div class="ask-row">
+                <input class="input" id="inp-chat" maxlength="60" placeholder="让它像在催我下班 / 适合发家人群" autocomplete="off" />
+                <button class="btn" id="btn-chat" disabled>改</button>
+              </div>
+              <p class="ask-hint" id="chat-hint">结合照片和上下文生成多套改法；选中后才会应用</p>
+              <p class="form-error" id="chat-error" hidden></p>
+              <div class="chat-proposals" id="chat-proposals" hidden></div>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <div class="block-head">
+              <span class="block-title">文案</span>
+              <span class="block-meta" id="meta-text">0 / 20</span>
+            </div>
+            <input class="input" id="inp-text" maxlength="20" placeholder="四个字以内最有梗，比如「已读不回」" autocomplete="off" />
+            <div class="templates" id="templates">
+              <button class="tmpl is-active" data-template="bottom">底部字幕</button>
+              <button class="tmpl" data-template="top">顶部大字</button>
+              <button class="tmpl" data-template="band">中间黑条</button>
+              <button class="tmpl" data-template="plain">纯图无字</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-library">
+      <div class="view-head">
+        <div>
+          <h1>表情包库</h1>
+          <p class="view-meta" id="meta-library">正在读取…</p>
+        </div>
+        <button class="btn btn-primary" id="btn-go-studio">再做一张</button>
+      </div>
+
+      <div class="toolbar">
+        <input class="input" id="search" type="search" placeholder="搜文案、关键词或情绪" autocomplete="off" />
+        <select class="input select" id="filter-pet">
+          <option value="">全部宠物</option>
+        </select>
+      </div>
+
+      <div class="grid" id="sticker-grid"></div>
+
+      <div class="empty" id="empty-library" hidden>
+        <p class="empty-title" id="empty-title">还没有表情包</p>
+        <p class="empty-desc" id="empty-desc">去「制作」选一张宠物照片，模型会先看出它在想什么，再给你几条文案，改两个字就能存下来。</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="btn-empty-studio">去制作第一张</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-pets">
+      <div class="view-head">
+        <div>
+          <h1>宠物档案</h1>
+          <p class="view-meta" id="meta-pets">正在读取…</p>
+        </div>
+      </div>
+
+      <div class="inline-form">
+        <input class="input" id="pet-name" placeholder="宠物名字，例如「豆豆」" maxlength="12" autocomplete="off" />
+        <select class="input select" id="pet-species">
+          <option>猫</option>
+          <option>狗</option>
+          <option>兔</option>
+          <option>鸟</option>
+          <option>其他</option>
+        </select>
+        <button class="btn btn-primary" id="btn-add-pet">添加档案</button>
+      </div>
+
+      <div class="list" id="pet-list"></div>
+
+      <div class="empty" id="empty-pets" hidden>
+        <p class="empty-title">还没有宠物档案</p>
+        <p class="empty-desc">档案不是必须的，但建一个之后，表情包能按宠物归档，库里也能按宠物筛。</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="view-head">
+        <div>
+          <h1>设置</h1>
+          <p class="view-meta" id="meta-settings">正在读取…</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="field">
+          <span class="field-label">接口地址</span>
+          <input class="input" id="s-base" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" autocomplete="off" />
+          <span class="field-help">只填到 /v1 为止，保存时会自动补全；需要支持图片输入的模型。</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">模型名</span>
+          <input class="input" id="s-model" placeholder="qwen3.7-plus" autocomplete="off" />
+          <span class="field-help">这里必须用多模态模型，纯文本模型读不了照片。</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">API Key</span>
+          <input class="input" id="s-key" type="password" placeholder="留空表示保持原有 Key 不变" autocomplete="off" />
+          <span class="field-help">只存在本机，用系统加密存储，不写进数据库，也不写进日志。</span>
+        </label>
+
+        <p class="form-error" id="settings-error" hidden></p>
+
+        <div class="settings-actions">
+          <button class="btn" id="btn-test">测试连接</button>
+          <button class="btn btn-primary" id="btn-save-config">保存</button>
+        </div>
+      </div>
+
+      <div class="card card-logs">
+        <div class="block-head">
+          <span class="block-title">最近 6 次模型调用</span>
+          <span class="block-meta">排查失败原因用</span>
+        </div>
+        <div class="logs" id="logs"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="dlg-sticker">
+    <div class="dialog-body">
+      <h2 class="dialog-title">表情包详情</h2>
+      <div class="detail">
+        <img class="detail-img" id="detail-img" alt="表情包" />
+        <div class="detail-side">
+          <label class="field">
+            <span class="field-label">文案</span>
+            <input class="input" id="detail-text" maxlength="20" autocomplete="off" />
+          </label>
+          <div class="templates" id="detail-templates">
+            <button class="tmpl" data-template="bottom">底部字幕</button>
+            <button class="tmpl" data-template="top">顶部大字</button>
+            <button class="tmpl" data-template="band">中间黑条</button>
+            <button class="tmpl" data-template="plain">纯图无字</button>
+          </div>
+          <div class="detail-meta" id="detail-meta"></div>
+          <p class="form-error" id="detail-error" hidden></p>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost-danger" id="btn-detail-delete">删除</button>
+        <button type="button" class="btn" id="btn-detail-export-240" title="240 × 240，微信表情开放平台要求的尺寸">导出 240</button>
+        <button type="button" class="btn" id="btn-detail-export-800" title="800 × 800，聊天里更清楚的大图">导出 800</button>
+        <button type="button" class="btn" id="btn-detail-close">关闭</button>
+        <button type="button" class="btn btn-primary" id="btn-detail-save">保存修改</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog-sm" id="dlg-confirm">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="confirm-title">确认删除</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="btn-confirm-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-ok">删除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <canvas id="hidden-canvas" width="1000" height="1000" hidden></canvas>
+
+  <script src="render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
