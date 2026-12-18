@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>爪印 · 宠物表情包工厂 — 作品说明文档</title>
+<style>
+:root {
+  --ff-body: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-mono: Consolas, "Courier New", monospace;
+  --fs-body: 12pt;
+  --fs-small: 10pt;
+  --fs-h1: 22pt;
+  --fs-h2: 16pt;
+  --fs-h3: 12.5pt;
+  --fs-cover: 30pt;
+  --fs-cover-sub: 15pt;
+  --lh-body: 1.75;
+  --fw-normal: 400;
+  --fw-bold: 700;
+  --color-text: #241F1A;
+  --color-primary: #B84D31;
+  --color-primary-dark: #8A4B2E;
+  --color-border: #DCD3C8;
+  --color-head-bg: #FBEDE3;
+  --color-note-bg: #FBF6F0;
+  --color-toc-bg: #FBF9F6;
+  --color-muted: #7B726A;
+  --spacing-paragraph: 5pt;
+  --spacing-section: 18pt;
+  --spacing-block: 10pt;
+}
+body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); }
+h1 { font-size: var(--fs-h1); color: var(--color-primary); margin: var(--spacing-section) 0 var(--spacing-block); }
+h2 { font-size: var(--fs-h2); color: var(--color-primary); margin: var(--spacing-section) 0 var(--spacing-block); border-bottom: 1px solid var(--color-border); padding-bottom: 4pt; }
+h3 { font-size: var(--fs-h3); color: var(--color-text); margin: var(--spacing-block) 0 var(--spacing-paragraph); }
+p { margin: var(--spacing-paragraph) 0; }
+table { border-collapse: collapse; width: 100%; margin: var(--spacing-block) 0 var(--spacing-section); font-size: var(--fs-small); }
+th, td { border: 1px solid var(--color-border); padding: 5pt 7pt; vertical-align: top; text-align: left; }
+th { background: var(--color-head-bg); color: var(--color-primary-dark); font-weight: var(--fw-bold); }
+ul, ol { margin: var(--spacing-paragraph) 0 var(--spacing-block) 18pt; padding: 0; }
+li { margin: 3pt 0; }
+.cover { text-align: center; margin: 80pt 0 40pt; }
+.cover .title { font-size: var(--fs-cover); font-weight: var(--fw-bold); color: var(--color-primary); letter-spacing: 2pt; }
+.cover .sub { font-size: var(--fs-cover-sub); margin-top: 12pt; }
+.cover .meta { font-size: var(--fs-body); color: var(--color-muted); margin-top: 36pt; line-height: 2; }
+.note { background: var(--color-note-bg); border-left: 3pt solid var(--color-primary); padding: 7pt 10pt; margin: var(--spacing-block) 0; }
+.toc { background: var(--color-toc-bg); padding: 10pt 18pt; }
+img { width: 15.4cm; }
+.fig { text-align: center; text-indent: 0; font-size: var(--fs-small); color: var(--color-muted); }
+code { font-family: var(--ff-mono); font-size: var(--fs-small); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="title">爪印 · 宠物表情包工厂</div>
+  <div class="sub">作品说明文档</div>
+  <div class="meta">
+    《数智编程技术基础及应用》个人标志性成果<br />
+    姓名：【待填：姓名】　学号：【待填：学号】　班级：【待填：班级】<br />
+    提交日期：2026 年 12 月 18 日
+  </div>
+</div>
+
+<h2>目录</h2>
+<nav class="doc-toc toc"><ul>
+  <li>一、问题与用户</li>
+  <li>二、设计内容（八项）</li>
+  <li>三、方案与功能</li>
+  <li>四、安装与运行</li>
+  <li>五、源码与视频</li>
+  <li>六、工具说明</li>
+  <li>七、AI 使用</li>
+  <li>八、迭代过程</li>
+  <li>九、完成度对照表</li>
+  <li>十、复盘</li>
+  <li>附录：提交物清单与提交前自检</li>
+</ul></nav>
+
+<h2>一、问题与用户</h2>
+<p><strong>一句话介绍：</strong>把家里猫狗的一张随手拍，变成带文案、能直接发进微信的表情包；也能把这只宠物转绘成统一的 Q 版形象，一次生成一整套可爱风格表情包。</p>
+<p><strong>目标用户与真实麻烦：</strong>养宠的年轻人（例如每周要在群里和舍友、家人斗图的在校学生），手机相册里存了大量宠物随手拍，想发一张「有梗」的表情包时，现在的凑合做法是：翻相册找图 → 打开修图软件手动加字 → 调字号描边 → 截屏保存 → 再手动压缩到微信要求的 240×240。中文在图上的排版最难调，字小了看不清、字大了挡住猫脸，一次只能做一张，想凑一套统一风格更是无从下手。</p>
+<p><strong>三个用户故事：</strong></p>
+<ol>
+  <li>周三晚上猫把键盘占了，拍了一张想立刻发群里吐槽：选图后由模型看图判断情绪并给 5 条文案，挑一条改两个字、选「底部字幕」，保存到表情包库并导出 240 微信尺寸，全程不出应用。</li>
+  <li>想给自家橘猫做一整套聊天表情：点「生成一套可爱表情」，由图像模型把照片转绘成统一的 Q 版形象，按 9 个分镜出 9 张无字底图，中文文案仍由本地排版，确认后整套存入表情包库并可按微信表情目录结构导出。</li>
+  <li>一个月后想找当初那张「这操作我看笑了」：在表情包库用关键词、宠物档案或情绪筛选找到它，进详情改文案、换字体边框、重新导出，或整组导出微信目录。</li>
+</ol>
+<p><strong>为什么需要 AI：</strong>「看图判断情绪并写出贴合场景的短文案」和「把同一只宠物转绘成统一 Q 版形象」都不是固定规则能替代的；去掉模型后，应用只剩一个本地加字工具，核心创作体验不成立。但中文叠加、版式、裁切、保存、导出全部由本地 canvas 与 SQLite 完成，因此断网或未配置模型时仍能手写文案完成最小闭环，不会卡死。</p>
+
+<h2>二、设计内容（八项）</h2>
+
+<h3>2.1 需求说明</h3>
+<p>面向上述具体用户与麻烦时刻，做一条纵向完整的主干：照片 → 情绪理解与文案 → 版式合成 → 保存 → 检索/编辑 → 导出。设计成果先落在《爪印-选题与设计一页纸》，作为第一轮迭代起点；本文与其对照，重大设计调整在「迭代过程」中写明原因。</p>
+
+<h3>2.2 范围界定（做与不做清单）</h3>
+<table>
+<thead><tr><th>做</th><th>不做</th><th>理由</th></tr></thead>
+<tbody><tr><td>单张照片导入、AI 情绪识别与多条文案、文案编辑、三版式 / 5 种字体 / 6 种边框、预览、保存、双尺寸与微信目录导出</td><td>素材市场、批量抠图、贴纸素材上传、自定义字体上传</td><td>把一条主干做完整，避免处处半成品</td></tr>
+  <tr><td>Q 版形象转绘与 1 / 6 / 9 / 12 张整套生成、按系列归档</td><td>局部 P 图（mask）、GIF 动图</td><td>所用图像接口不支持 mask；GIF 需要引入编码器，超出范围</td></tr>
+  <tr><td>宠物档案、归属、筛选、成套系列、调用日志、设置持久化、自定义背景</td><td>账号体系、云同步、分享社区</td><td>本地桌面应用，隐私边界内闭环</td></tr></tbody>
+</table>
+
+<h3>2.3 功能结构</h3>
+<p>应用分四个主模块，模块之间通过主进程 IPC 与同一份 SQLite 库配合：</p>
+<ul>
+  <li><strong>制作页</strong>：选图 / 拖图 → 主进程复制原图到本机 photos/ → 文本模型识图生成情绪、语气与文案 → 用户挑选或手写 → canvas 合成预览 → 保存到库 / 导出 PNG；另有 Q版爱宠表情包面板（画风、张数、并发数、整套预览、整套存库）。</li>
+  <li><strong>表情包库</strong>：卡片网格、关键词 / 宠物 / 情绪三重筛选、成套系列区、系列弹窗、导出微信表情包目录。</li>
+  <li><strong>宠物档案</strong>：新增、列表、名下数量统计、被引用时禁止删除。</li>
+  <li><strong>设置</strong>：接口地址、文本模型、图像模型、出图尺寸、API Key、测试连接、检测图像能力、最近 6 次调用日志、自定义背景与恢复默认。</li>
+</ul>
+<p>三个弹窗：详情弹窗（改归属、文案、版式、字体边框、删除、导出）、系列弹窗（拼版、逐张、整组删除、导出）、删除确认弹窗。</p>
+
+<h3>2.4 界面与导航</h3>
+<p>顶栏四个 tab 切换四个主视图，统一暖色视觉规范：背景 #F6F4F0、面板 #FFFFFF、主色 #C9622F、圆角 10–26px、统一按钮与输入控件高度；整页可滚动，窄窗口（≤900px）改为单列并压缩控件，保证小窗口可用。</p>
+<table>
+<thead><tr><th>界面</th><th>空状态</th><th>错误 / 状态反馈</th></tr></thead>
+<tbody><tr><td>制作页</td><td>内置示例橘猫照片 + 图片内下方的对话气泡「喵～点「选照片」，换你家的主角上场」，仅展示不入库、选图后自动隐藏</td><td>格式不支持、超 8MB、模型未配置、识别失败、401 / 404 / 429 / 超时分别给可操作提示</td></tr>
+  <tr><td>表情包库</td><td>「还没有表情包」+ 去制作；筛选无结果提示换关键词</td><td>「读取失败，请重试」+ toast</td></tr>
+  <tr><td>宠物档案</td><td>「还没有宠物档案」并说明不是必填</td><td>名字为空 toast；被引用时提示先删表情包</td></tr>
+  <tr><td>设置</td><td>「还没有调用记录」</td><td>内联错误：地址 / 模型为空、缺 Key、401 / 404 / 429 / 超时</td></tr>
+  <tr><td>详情 / 系列弹窗</td><td>—</td><td>保存失败内联提示、原图丢失提示、删除二次确认、读取失败 toast</td></tr></tbody>
+</table>
+<p>界面截图见「提交材料/界面截图/」下的《制作页.png》《表情包库.png》《设置页.png》，均为 2026-12-15 当前版本实拍。历史截图《制作页-AI工作台.png》《表情包详情.png》为早期版本，仅作迭代对照。</p>
+
+<h3>2.5 数据设计（4 张表，node:sqlite）</h3>
+<table>
+<thead><tr><th>表</th><th>主要字段</th><th>说明</th></tr></thead>
+<tbody><tr><td>pet</td><td>id, name, species, created_at</td><td>宠物档案；有表情包引用时禁止删除</td></tr>
+  <tr><td>sticker</td><td>id, pet_id, pet_name_override, photo_path, text, template, expression, tags, font, border, series_id, file_path, created_at, updated_at, deleted_at</td><td>主表；photo_path 存底图副本（真实照片版存原图、Q 版存 AI 无字形象），file_path 存合成 PNG，软删除用 deleted_at</td></tr>
+  <tr><td>series</td><td>id, name, photo_path, pet_id, pet_name_override, expression, tags, count, style, created_at, deleted_at</td><td>成套系列；style 区分照片版 / Q 版；删除时级联软删组内 sticker</td></tr>
+  <tr><td>ai_log</td><td>id, task_type, model, status, error, created_at</td><td>每次模型调用留痕，设置页看最近 6 条</td></tr></tbody>
+</table>
+<p>全部数据在 Electron 的 userData 目录（<code>AppData/Roaming/爪印/</code>）：<code>data/pawmeme.db</code>、<code>config.json</code>、<code>photos/</code>、<code>stickers/</code>、<code>backgrounds/</code>。旧库启动时自动补列与索引；系列写入用事务；图片文件与数据库记录分离，删除作品用软删除。</p>
+
+<h3>2.6 AI 流程与控制权</h3>
+<p><strong>文本链路：</strong>选图 → 主进程复制照片 → 读成 data URL → 组装 messages（system 字段约束 + 一条 few-shot + 图片 + 文本）→ POST <code>/chat/completions</code>（多模态）→ 抽出 JSON → 本地清洗校验 → 落库或报错。一次识图同时产出情绪、自动选择的语气、摘要、5 条文案与 3 条版式建议；temperature 0.7，只输出 JSON。</p>
+<p><strong>图像链路（Q版爱宠表情包）：</strong>POST <code>/images/generations</code>（OpenAI 兼容模式，参数平铺顶层）。先用压缩后的原图 + 风格提示词转绘 1 张统一的 Q 版基准形象；再由渲染层并发池（1~4 张，默认 3）并发出图，每张只带 1 张压缩过的基准形象作参考图，配合固定分镜（情绪 + 动作白名单）生成 1 / 6 / 9 / 12 张无字底图；<code>response_format=b64_json</code> 取回 PNG，中文文案由本地 canvas 叠加。百炼模式固定 <code>n=1</code>、<code>prompt_extend=false</code>、<code>watermark=false</code>；火山方舟豆包 Seedream 的参数不兼容，由 <code>imageProvider()</code> 按地址 / 模型名切换成方舟模式（去掉 n / prompt_extend / negative_prompt，尺寸映射为 1024×1024 或 2048×2048）。</p>
+<p><strong>控制权说明：</strong>哪些步骤由代码决定——文件复制、尺寸裁切、文案字数与去重、版式、字体边框、落库、导出、重试与并发调度、错误分类；哪些由模型决定——照片情绪与语气判断、候选文案、改图方案、Q 版形象与分镜画面；什么时候结束——模型只返回一次结构化结果或一张图，不循环；整套出图由用户设定的张数与并发池决定结束，可中途软停止；模型输出不合规时由本地清洗或白名单拦截，方案不会自动覆盖作品。</p>
+<p><strong>失败处理：</strong>JSON 解析失败或文案无效重试一次；鉴权类错误（未配置 / 401 / 403 / 404）不重试；图像接口 429 与藏在 HTTP 200 里的 <code>limit_requests</code> 视为限流，退避 4 秒重试一次并把该套并发降到 1；其余错误 fatal 不重试并给可操作提示；<code>ModelNotOpen</code> 单独给出方舟控制台开通指引；未配置或能力自检不通过时按钮禁用，不做「点了永远报错」的假功能。</p>
+
+<h3>2.7 技术选型</h3>
+<table>
+<thead><tr><th>层面</th><th>选型</th><th>理由与备选</th></tr></thead>
+<tbody><tr><td>桌面外壳</td><td>Electron 45</td><td>能读本地文件、弹系统对话框、用 node:sqlite；备选 Tauri / PyWebview，但演示与本机数据库成本更高</td></tr>
+  <tr><td>界面</td><td>原生 HTML + CSS + JS，无框架无构建</td><td>零新增运行时依赖，四视图 tab 切换，状态集中在一个 state 对象</td></tr>
+  <tr><td>数据</td><td>node:sqlite（Node 内置）</td><td>单文件库、免第三方驱动、支持事务与软删除；备选 JSON 文件，但无法保证一致性</td></tr>
+  <tr><td>图像</td><td>canvas 2D</td><td>中心裁切 + 字号自适应 + 描边，5 种系统字体与 6 种描边 / 贴纸边框预设，按 1000 基准等比缩放导出</td></tr>
+  <tr><td>模型</td><td>同一 OpenAI 兼容地址下两条通道：文本 <code>/chat/completions</code>、图像 <code>/images/generations</code></td><td>地址、模型名与 Key 由用户在设置页填，Key 只留在主进程；支持阿里云百炼 qwen-image 与火山方舟豆包 Seedream 两类模型</td></tr>
+  <tr><td>安全</td><td>contextBridge 最小 preload API + IPC 统一 <code>{ok,data}</code> / <code>{ok:false,error}</code>；safeStorage 加密 Key</td><td>渲染进程不接触 Node API；文件路径、输入内容、导出位置做校验；系统加密不可用时当前实现会回退为明文保存 Key（已知限制）</td></tr></tbody>
+</table>
+
+<h3>2.8 迭代计划（三轮，实际做到四轮）</h3>
+<table>
+<thead><tr><th>轮次</th><th>目标</th><th>实际结果</th></tr></thead>
+<tbody><tr><td>V0.1</td><td>跑通最小闭环：选图、识别、文案、版式、保存、库与档案、设置与日志</td><td>已完成并真机验证</td></tr>
+  <tr><td>V0.2</td><td>双尺寸导出、AI 自动选择语气、看图生成改图方案</td><td>已完成；库支持关键词匹配情绪</td></tr>
+  <tr><td>V0.3</td><td>独立情绪筛选、成套系列、5 种字体与 6 种边框、微信目录结构导出</td><td>已完成；制作页「生成九宫格」入口后续按用户要求下线，系列表与弹窗保留给 Q 版整套</td></tr>
+  <tr><td>V0.4</td><td>接入图像模型：Q 版形象转绘与整套生成；出图提速、限流与探测图修复；多轮界面打磨</td><td>已完成，见「八、迭代过程」</td></tr></tbody>
+</table>
+
+<h2>三、方案与功能</h2>
+<p>最终成品是一个可安装的 Windows 桌面应用，四个主视图 + 三个弹窗。核心主线：导入宠物照片 →（可选）AI 判断情绪并生成 5 条文案 → 挑选 / 手写 / 改文案 → 选版式、字体、边框 → canvas 预览 → 保存到表情包库 → 双尺寸导出（240 微信 / 800 大图）或按微信表情开放平台目录结构导出（cover.png 240、icon.png 50、1~N.png 240、说明.txt，同名目录自动加时间戳不覆盖）。</p>
+<p>进阶主线：Q版爱宠表情包面板选画风（软萌简笔 / 圆润贴纸 / 水彩手绘）、张数（1 / 6 / 9 / 12）与同时生成（1~4，默认 3）→ 生成一套可爱表情 → 进度显示「已完成 X / N · 用时」→ 整套预览逐格出现，可点任意一格回主画布单张编辑 → 整套存入表情包库（series.style = cartoon，每张 photo_path 指向自己的 AI 底图）→ 库内系列区、详情重绘、导出都保持 Q 版风格。</p>
+<p><strong>界面截图：</strong>《制作页.png》展示示例橘猫照片与图片内下方的对话气泡、左下照片归属与导出、右侧「Q版爱宠表情包」与「照片版表情包」两块面板；《表情包库.png》展示共 11 张表情包、1 组成套系列、三重筛选与导出微信表情包目录；《设置页.png》展示模型配置、能力自检、调用日志与背景设置。三张均为 2026-12-18 最终版本实拍，已放入「最终提交包/07-界面截图/」，包含猫咪爪垫应用内图标与缩小空白后的 Q版卡片。</p>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/制作页.png" alt="制作页" /></p>
+<p style="text-align:center;font-size:10pt;color:#7B726A;text-indent:0;">图 1　最终制作页：猫咪爪垫品牌图标、Q版卡片高度主次与示例橘猫对话气泡</p>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/表情包库.png" alt="表情包库" /></p>
+<p style="text-align:center;font-size:10pt;color:#7B726A;text-indent:0;">图 2　表情包库：筛选、成套系列与微信目录导出</p>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/设置页.png" alt="设置页" /></p>
+<p style="text-align:center;font-size:10pt;color:#7B726A;text-indent:0;">图 3　设置页：模型配置、能力自检、调用日志与背景设置</p>
+
+
+<h2>四、安装与运行</h2>
+<p><strong>支持环境：</strong>Windows x64（源码开发用 Node.js + Electron 45.7.0）。运行数据统一放在 <code>%APPDATA%/爪印/</code>，源码运行与安装包共用同一目录，卸载或重置前需自行备份。</p>
+<p><strong>从源码运行：</strong><code>cd 源码 &amp;&amp; npm install &amp;&amp; npm start</code>。<strong>构建安装包：</strong><code>npm run dist</code>（electron-builder，Windows NSIS，非一键安装、允许改安装目录、创建桌面与开始菜单快捷方式），产物为 <code>源码/dist/爪印-0.1.0-安装包.exe</code>。构建与本机验证记录见《爪印-安装包验证记录.md》。</p>
+<p><strong>首次使用引导：</strong>制作页自带示例照片与对话气泡，不配置模型也能手写文案完成保存导出；要用 AI 功能，到「设置」填接口地址、文本模型名、图像模型名与 API Key，点「测试连接」「检测图像能力」后再回制作页。</p>
+<p><strong>已知限制：</strong>① 图像模型按张计费、单张约十几秒，整套张数越多费用与耗时越高；② 该图像接口不支持 mask / 局部编辑，因此做整体转绘而非局部 P 图，也不做 GIF；③ 角色一致性靠固定基准形象作唯一参考图，个别张仍可能走形，可重新生成；④ 系统加密不可用时 API Key 会回退为明文保存；⑤ 模型服务需用户自行配置并承担费用，断网时 AI 功能不可用但本地流程不受影响；⑥ 安装包目前只在本机构建与启动验证，尚未在他人设备安装验证（属提交前自检待补项）。</p>
+
+<h2>五、源码与视频</h2>
+<p><strong>源码：</strong>位于交接包 <code>源码/</code> 目录，含 <code>main.js</code>（主进程 / IPC / 数据库与文件）、<code>preload.js</code>（最小 API）、<code>src/</code>（ai.js 模型调用、config.js 配置、db.js 数据库）、<code>renderer/</code>（app.js、index.html、styles.css、render.js、assets/）。主进程与 preload 的 IPC 通道一一对应，共 28 个；<code>node --check</code> 可对全部 .js 做语法自检。</p>
+<div class="note"><strong>GitHub 仓库：</strong><a href="https://github.com/zeyu28794-png/zhuayin">https://github.com/zeyu28794-png/zhuayin</a>（Public）。仓库含 9 次真实提交，按完整交接包中保留的历史 <code>app.asar</code> 源码快照顺序还原，并在 <code>ITERATION.md</code> 与每次提交说明中注明来源。提交时间为归档时间，不伪造成原始开发时间；早期构建证据另见《历史构建清单.json》与历史构建目录。</div>
+<p><strong>演示视频链接：</strong>【待填：演示视频链接】。视频须本人录制并出声讲解、3 分钟以内、从安装开始完整演示主线并含一个异常场景；已备好《爪印-演示视频脚本.md》分镜与讲解词，可直接照着录。</p>
+
+<h2>六、工具说明</h2>
+<table>
+<thead><tr><th>工具 / 技术栈</th><th>用来做什么</th><th>为什么选它</th></tr></thead>
+<tbody><tr><td>Electron 45.7.0 + electron-builder 26</td><td>桌面外壳与 Windows NSIS 安装包</td><td>本地文件、系统对话框、node:sqlite 一体，交付形态符合硬要求</td></tr>
+  <tr><td>Node.js 内置 node:sqlite</td><td>4 张表的持久化与事务</td><td>免第三方驱动，单文件库</td></tr>
+  <tr><td>原生 HTML / CSS / JavaScript + canvas 2D</td><td>四个视图、弹窗、图文合成、拼版与导出</td><td>零新增运行时依赖，中文排版完全可控</td></tr>
+  <tr><td>OpenAI 兼容文本模型 <code>/chat/completions</code></td><td>多模态识图、情绪判断、文案与改图方案</td><td>可插拔，用户自填地址 / 模型 / Key，不绑定厂商</td></tr>
+  <tr><td>OpenAI 兼容图像模型 <code>/images/generations</code>（阿里云百炼 qwen-image 或火山方舟豆包 Seedream）</td><td>Q 版形象转绘与整套出图</td><td>支持参考图才能保持同一只宠物；两家参数差异由 imageProvider() 适配</td></tr>
+  <tr><td>Electron safeStorage / contextBridge / ipcMain.handle</td><td>Key 加密、渲染进程隔离与统一 IPC 返回</td><td>满足 Electron 安全要求，渲染进程不接触 Node API</td></tr>
+  <tr><td>AI 编程助手（WorkBuddy / Claude 交接流程）</td><td>代码审阅、局部实现、静态校验与文档核对</td><td>先读 README 与设计文档核对源码真实行为再改，历史构建只作对照；所有改动由本人确认与解释</td></tr>
+  <tr><td>Chrome DevTools Protocol（远程调试端口）</td><td>界面实测、元素位置与截图核验</td><td>用于多轮布局调整后的视觉验证，不引入产品依赖</td></tr></tbody>
+</table>
+
+<h2>七、AI 使用</h2>
+<p><strong>产品中由 AI 承担的部分：</strong>照片情绪与语气判断、候选文案生成、自然语言改图方案、Q 版形象转绘与整套分镜出图。对应提示词策略：system 写明字段约束 + 一条 few-shot，temperature 0.7，要求只输出 JSON；情绪枚举与文案长度由本地清洗兜底；图像侧用固定风格提示词 + 固定基准形象作唯一参考图 + 情绪 / 动作白名单控制分镜，服务端提示词改写关闭，中文一律本地叠加。</p>
+<p><strong>开发过程中由 AI 生成的部分：</strong>界面与样式调整建议、部分 JS 实现与重构（并发池、限流重试、两家图像服务的参数适配）、示例橘猫照片（由图像生成能力生成后裁切缩放到 800×800，仅作离线展示，不进入数据、不参与导出）、本文档与辅助材料的初稿组织。</p>
+<p><strong>本人做的判断与修改：</strong>确定产品范围与「先设计再实现」的取舍；核对源码真实行为后再决定改哪些文件，避免文档承诺未实现功能；决定不引入 GIF 编码器、不做局部 P 图、下线「生成九宫格」入口、把示例文字改成橘猫对话气泡、把面板命名为「照片版表情包」与「Q版爱宠表情包」；选择出图提速与限流降级策略；逐轮用 CDP 实测布局、用 <code>node --check</code> 与静态断言核验；对模型返回的错误（ModelNotOpen、limit_requests、1×1 探测图被拒）判断根因并确定修复方向。完整的 AI 使用说明另见《爪印-AI使用说明.md》，与本节口径一致。</p>
+
+<h2>八、迭代过程</h2>
+<table>
+<thead><tr><th>轮次 / 依据</th><th>改了什么</th><th>为什么改</th><th>效果与证据</th></tr></thead>
+<tbody><tr><td>V0.1</td><td>最小闭环：选图、识别、文案、四版式、保存、库与档案、设置与日志</td><td>先让主干从输入走到结果反馈</td><td>真机验证；历史构建 dist 起始版本</td></tr>
+  <tr><td>V0.2</td><td>双尺寸导出（文件名含文案与尺寸）、AI 自动选语气、看图生成改图方案</td><td>导出尺寸不符微信要求；文案缺个性</td><td>240 / 800 双尺寸；库支持关键词匹配情绪</td></tr>
+  <tr><td>V0.3</td><td>独立情绪筛选、成套系列、5 种字体与 6 种边框、微信表情开放平台目录结构导出</td><td>设计文档 V0.3 计划项未实现，需补齐对照</td><td>系列表与弹窗、目录导出 cover / icon / 1~N / 说明.txt</td></tr>
+  <tr><td>V0.4（第一轮）</td><td>接入图像模型，做 Q 版形象转绘与整套生成；设置页加图像模型、尺寸与能力自检</td><td>用户希望比 P 图 / GIF 更简单且更适合的可爱风格整套</td><td>端到端跑通方舟：能力自检通过、转绘成功、8 张分镜成功</td></tr>
+  <tr><td>V0.4（第二轮）</td><td>出图提速：并发池、上传前缩图转 JPEG、每张只带 1 张参考图、关闭服务端提示词改写、可选小尺寸、429 退避</td><td>串行 1+N 次调用太慢，双 base64 与 prompt_extend 拖慢响应</td><td>进度显示已完成张数与用时；撞限流自动降并发到 1</td></tr>
+  <tr><td>V0.4（第三轮）</td><td>两家图像服务适配、ModelNotOpen 开通指引、256×256 探测图、删除中间黑条与版式归一、多轮界面打磨（整页可滚、左下归属与导出、两栏顶部对齐、示例照片与对话气泡、面板更名、精简小字）</td><td>方舟参数不兼容、1×1 探测图被拒、版式遮挡、单屏放不下、文案冗余</td><td>28 个 IPC 通道对齐；CDP 实测两栏顶部齐平、气泡在图片内下方、示例图加载正常；CSS 括号平衡与 node --check 通过</td></tr>
+  <tr><td>V0.4（最终轮）</td><td>按高度而不是宽度区分两卡主次；缩小 Q版卡片空白；生成猫咪爪垫 Q 版应用图标并替换 exe、标题栏、任务栏与应用内 Logo；重建最终安装包</td><td>用户反馈左右缩窄不对、空白过大，且图标需要统一为爪垫</td><td>CDP 实测两卡同宽 603px、Q版 290px / 照片版 306.6px；打包版截图确认图标与布局进包；安装包验证记录同步更新</td></tr></tbody>
+</table>
+<p><strong>设计与成品的差异及原因：</strong>① 设计文档曾写「真实照片九宫格一键生成」，用户认为没必要，制作页入口已下线，series 表与弹窗保留给 Q 版整套与历史系列，文档同步改为如实描述；② 原设计未包含 Q 版整套（V0.4 新增），理由是用户对 AI 的期待从「P 图 / GIF」改为「生成可爱 Q 版整套」；③ 局部 P 图与 GIF 明确不做，因接口不支持 mask 且不愿引入 GIF 编码器；④ 出图并发与限流降级属实现期新增，原因是实测速率与限流问题；⑤ 界面多轮调整均因实测遮挡 / 单屏放不下 / 文案冗余，改动都在迭代记录与构建目录中留痕。</p>
+
+<h2>九、完成度对照表</h2>
+<table>
+<thead><tr><th>模块</th><th>功能</th><th>状态</th><th>说明</th></tr></thead>
+<tbody><tr><td>制作</td><td>导入照片 / 拖图、格式与大小校验、原图复制</td><td>已完成</td><td>失败有红条提示，超 8MB 拦下</td></tr>
+  <tr><td>制作</td><td>AI 情绪识别与 5 条文案、换三条、自然语言改图方案</td><td>已完成</td><td>未配置 / 401 / 404 / 429 / 超时分别提示；JSON 解析失败重试一次</td></tr>
+  <tr><td>制作</td><td>文案编辑、三版式、5 种字体、6 种边框、实时预览</td><td>已完成</td><td>历史 band 版式归一为底部字幕</td></tr>
+  <tr><td>制作</td><td>保存到表情包库、240 / 800 双尺寸导出</td><td>已完成</td><td>画布与导出同一套绘制代码等比缩放</td></tr>
+  <tr><td>界面</td><td>两块主面板按高度分主次、猫咪爪垫图标统一、最终截图</td><td>已完成</td><td>Q版卡片 290px、照片版 306.6px；exe / 标题栏 / 应用内 Logo 已统一</td></tr>
+  <tr><td>Q 版整套</td><td>画风 / 张数 / 并发出图、整套预览、单格回主画布、整套存库</td><td>已完成</td><td>按张计费；可中途软停止；单张失败不影响其余张</td></tr>
+  <tr><td>库</td><td>关键词 / 宠物 / 情绪筛选、成套系列区、系列弹窗、逐张进详情、整组删除</td><td>已完成</td><td>制作页九宫格生成入口已下线，历史系列仍可用</td></tr>
+  <tr><td>库 / 详情 / 系列</td><td>导出微信表情包目录（cover / icon / 1~N / 说明.txt）</td><td>已完成</td><td>同名目录加时间戳，不覆盖</td></tr>
+  <tr><td>档案</td><td>新增、列表、名下数量、删除保护、归属二选一</td><td>已完成</td><td>被引用时禁止删除</td></tr>
+  <tr><td>设置</td><td>模型配置、测试连接、检测图像能力、调用日志、自定义背景与恢复默认</td><td>已完成</td><td>Key 优先 safeStorage 加密，系统加密不可用时回退明文</td></tr>
+  <tr><td>全局</td><td>空状态、加载 / 成功 / 失败反馈、视觉规范一致、窄窗口可用</td><td>已完成</td><td>示例照片与对话气泡、toast、内联错误、≤900px 单列</td></tr>
+  <tr><td>交付</td><td>Windows 安装包</td><td>已完成 / 待本机核验</td><td>由 npm run dist 产出，见《爪印-安装包验证记录.md》；尚未在他人设备安装验证</td></tr>
+  <tr><td>交付</td><td>GitHub 仓库与三轮提交记录</td><td>已完成</td><td>Public 仓库 9 次真实提交；由历史 app.asar 快照还原并如实标注，不伪造时间</td></tr>
+  <tr><td>交付</td><td>3 分钟演示视频（本人出声、含一个失败场景）</td><td>未完成</td><td>脚本已备，须本人录制</td></tr>
+  <tr><td>进阶</td><td>不少于三位真实用户试用反馈、完整权限与安全说明</td><td>未完成</td><td>属进阶方向，非基准线要求；安全说明见 2.7 与已知限制</td></tr>
+  <tr><td>范围外</td><td>局部 P 图（mask）、GIF 动图、自定义上传字体与贴纸素材</td><td>不做</td><td>接口不支持 mask；不引入编码器与素材体系，已在范围界定写明</td></tr></tbody>
+</table>
+
+<h2>十、复盘</h2>
+<p><strong>能力变化：</strong>从「会调用一次模型」走到能把提示词与上下文组织、前端交互、本地数据库、AI 应用开发、异常处理与质量迭代串成一个完整桌面产品；尤其是理解了「AI 不可替代」的含义——把模型拿掉，情绪判断与文案创意、Q 版形象转绘都不成立，但中文排版、保存、导出这些确定性步骤必须由代码掌握。也通过两家图像服务的参数差异、限流藏在 HTTP 200 里的 <code>limit_requests</code>、探测图尺寸被拒等问题，学会了按真实接口行为而不是按文档假设来调试。</p>
+<p><strong>仍存在的问题：</strong>安装包尚未在他人设备验证；源码无 Git 仓库与提交记录；演示视频未录制；Q 版整套按张计费且个别张可能走形；Key 在系统加密不可用时回退明文；缺少真实用户试用反馈；模型服务需用户自行配置并承担费用。</p>
+<p><strong>下一步计划：</strong>① 在另一台 Windows 机器上完成安装到进入主流程的计时验证并留记录；② 建立 Git 仓库按真实顺序补交三轮以上提交并推送；③ 按视频脚本录制 3 分钟演示视频，包含一个失败场景（例如未配置模型或接口 429 的提示）；④ 视模型与预算情况优化 Q 版形象一致性，补充真实用户试用反馈与更完整的安全说明。</p>
+
+<h2>附录：提交物清单与提交前自检</h2>
+<table>
+<thead><tr><th>提交物（老师文档五项）</th><th>状态</th><th>位置 / 说明</th></tr></thead>
+<tbody><tr><td>1. 安装包</td><td>已产出 / 待他人设备验证</td><td><code>源码/dist/爪印-0.1.0-安装包.exe</code>（以构建记录为准）</td></tr>
+  <tr><td>2. 源码（GitHub 仓库，含三轮迭代记录）</td><td>已完成</td><td><a href="https://github.com/zeyu28794-png/zhuayin">https://github.com/zeyu28794-png/zhuayin</a>，9 次真实提交</td></tr>
+  <tr><td>3. 演示视频（3 分钟内、本人出声、含失败场景）</td><td>未完成，脚本已备</td><td>《爪印-演示视频脚本.md》</td></tr>
+  <tr><td>4. AI 使用说明</td><td>已完成</td><td>《爪印-AI使用说明.md》</td></tr>
+  <tr><td>5. 作品说明文档（十个板块）</td><td>已完成（本文档）</td><td>《爪印-作品说明文档.docx》，十个板块 + 完成度对照表</td></tr></tbody>
+</table>
+<p>15 条提交前自检的逐项核对结果见《爪印-提交前自检对照表.md》；凡标「需本人」或「未完成」的条目均如实保留，不隐瞒、不代为伪造证据。</p>
+
+</body>
+</html>

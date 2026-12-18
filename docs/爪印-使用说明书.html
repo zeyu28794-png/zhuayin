@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="docx-page-size" content="A4" />
+<title>爪印 · 宠物表情包工厂使用说明书</title>
+<style>
+:root {
+  --ff-body: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-mono: Consolas, "Courier New", monospace;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-h1: 18pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12.5pt;
+  --fs-cover-title: 30pt;
+  --fs-cover-sub: 16pt;
+  --lh-body: 1.65;
+  --fw-normal: 400;
+  --fw-bold: 700;
+  --color-primary: #B84D31;
+  --color-primary-dark: #8A3F2A;
+  --color-text: #241F1A;
+  --color-muted: #7B726A;
+  --color-border: #DCD3C8;
+  --color-head-bg: #FBEDE3;
+  --color-note-bg: #FBF6F0;
+  --color-white: #FFFFFF;
+  --margin-page: 2.2cm 2cm 2cm 2cm;
+  --spacing-paragraph: 0.65em;
+  --spacing-section: 1.6em;
+  --spacing-block: 0.9em;
+  --width-full: 100%;
+  --width-image: 15.4cm;
+  --radius-small: 4pt;
+}
+@page { margin: var(--margin-page); @bottom-center { content: counter(page); } }
+@page cover { margin: var(--margin-page); @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); }
+p { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); text-indent: 2em; margin: var(--spacing-paragraph) 0; }
+h1 { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); margin: var(--spacing-section) 0 var(--spacing-block); }
+h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-bold); color: var(--color-primary-dark); margin: var(--spacing-block) 0 var(--spacing-paragraph); }
+h3 { font-family: var(--ff-heading); font-size: var(--fs-h3); font-weight: var(--fw-bold); color: var(--color-text); margin: var(--spacing-block) 0 var(--spacing-paragraph); }
+table { border-collapse: collapse; width: var(--width-full); margin: var(--spacing-block) 0; font-size: var(--fs-small); }
+th, td { border: var(--radius-small) solid var(--color-border); padding: var(--spacing-paragraph); vertical-align: top; text-align: left; font-family: var(--ff-body); font-size: var(--fs-small); }
+th { background: var(--color-head-bg); color: var(--color-primary-dark); font-weight: var(--fw-bold); }
+ul, ol { margin: var(--spacing-paragraph) 0 var(--spacing-block); }
+li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); margin: var(--spacing-paragraph) 0; }
+img { width: var(--width-image); }
+pre { font-family: var(--ff-mono); font-size: var(--fs-small); background: var(--color-note-bg); padding: var(--spacing-block); border: var(--radius-small) solid var(--color-border); }
+code { font-family: var(--ff-mono); font-size: var(--fs-small); }
+.note { background: var(--color-note-bg); border-left: var(--radius-small) solid var(--color-primary); padding: var(--spacing-block); margin: var(--spacing-block) 0; }
+.cover { text-align: center; margin-top: 6cm; }
+.cover-title { font-size: var(--fs-cover-title); font-weight: var(--fw-bold); color: var(--color-primary); letter-spacing: 2pt; }
+.cover-sub { font-size: var(--fs-cover-sub); color: var(--color-text); margin-top: 1cm; }
+.cover-meta { font-size: var(--fs-body); color: var(--color-muted); margin-top: 3cm; line-height: 2; }
+.toc-title { text-align: center; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); text-indent: 0; }
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list li { text-indent: 0; }
+.toc-list a { color: var(--color-text); text-decoration: none; }
+.fig { text-align: center; text-indent: 0; font-size: var(--fs-small); color: var(--color-muted); }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <div class="cover">
+    <p class="cover-title" style="text-align:center;">爪印 · 宠物表情包工厂</p>
+    <p class="cover-sub" style="text-align:center;">使用说明书</p>
+    <p class="cover-meta" style="text-align:center;">
+      《数智编程技术基础及应用》个人标志性成果<br />
+      适用版本：Windows x64 · 爪印 0.1.0<br />
+      文档日期：2026 年 12 月 18 日
+    </p>
+  </div>
+</section>
+
+<section role="cover">
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目录</p>
+    <ol class="toc-list">
+      <li><a href="#section-1">一、产品简介</a></li>
+      <li><a href="#section-2">二、安装与启动</a></li>
+      <li><a href="#section-3">三、界面总览</a></li>
+      <li><a href="#section-4">四、用照片做单张表情包</a></li>
+      <li><a href="#section-5">五、生成 Q 版爱宠整套</a></li>
+      <li><a href="#section-6">六、表情包库与导出</a></li>
+      <li><a href="#section-7">七、宠物档案与设置</a></li>
+      <li><a href="#section-8">八、数据保存与备份</a></li>
+      <li><a href="#section-9">九、异常提示与常见问题</a></li>
+      <li><a href="#section-10">十、提交材料索引</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<h1 id="section-1">一、产品简介</h1>
+<p>「爪印」是一款 Windows 桌面端宠物表情包工厂。它把宠物的一张随手拍，变成带中文文案、可直接发进微信的表情包；也可以把同一只宠物转绘成统一的 Q 版形象，一次生成一整套可爱风格表情。文本模型负责看图判断情绪、写候选文案；图像模型负责形象转绘与整套分镜。中文叠加、版式、裁切、保存与导出全部由本地代码完成，所以中文不会糊。</p>
+<p><strong>读完本说明书你能完成：</strong>安装并启动应用；配置模型（可选）；用原照片做单张表情包；生成并保存 Q 版整套；在库里筛选、编辑、删除与导出；理解数据在哪里、出错时怎么处理。</p>
+<div class="note"><p><strong>前置条件：</strong>Windows x64 系统；若要使用 AI 文案或 Q 版出图，需要自备兼容 OpenAI 接口格式的文本／图像模型服务地址与 API Key，并由用户自行承担调用费用。不配置模型时，仍可手动输入文案、套版、保存和导出。</p></div>
+
+<h1 id="section-2">二、安装与启动</h1>
+<h2>（一）系统要求</h2>
+<table>
+<thead><tr><th>项目</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>操作系统</td><td>Windows x64（安装包为 NSIS 非一键安装，可选择安装目录）</td></tr>
+<tr><td>磁盘空间</td><td>建议至少 500 MB 可用空间；安装包约 116 MB</td></tr>
+<tr><td>网络</td><td>仅 AI 功能需要；本地制作、保存、导出不需要联网</td></tr>
+<tr><td>数据目录</td><td>%APPDATA%/爪印/，源码运行与安装包共用同一目录</td></tr>
+</tbody>
+</table>
+<h2>（二）安装步骤</h2>
+<ol>
+  <li>双击「爪印-0.1.0-安装包.exe」。</li>
+  <li>按提示选择安装目录，建议保持默认或选一个容易记住的目录。</li>
+  <li>完成安装后，双击桌面「爪印」快捷方式，或从开始菜单打开。</li>
+  <li>若系统提示 SmartScreen，说明安装包未做代码签名；确认来源后选择继续运行。</li>
+</ol>
+<h2>（三）从源码运行</h2>
+<pre data-lang="bash"><code>cd 源码
+npm install
+npm start</code></pre>
+<p>需要重新构建安装包时运行 <code>npm run dist</code>。源码包不含 node_modules，首次运行需先执行 npm install。</p>
+
+<h1 id="section-3">三、界面总览</h1>
+<p>应用顶部有四个标签：制作、表情包库、宠物、设置。制作页左侧是画布、照片归属与导出，右侧上方是「Q版爱宠表情包」，下方是「照片版表情包」。首次打开会显示示例橘猫照片和图片内下方的对话气泡；选中自己的照片后，示例图与气泡会自动隐藏。</p>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/制作页.png" alt="制作页界面" /></p>
+<p class="fig">图 1　制作页：示例照片、两条出图路线、照片归属与导出入口</p>
+<table>
+<thead><tr><th>界面</th><th>主要用途</th><th>空状态 / 反馈</th></tr></thead>
+<tbody>
+<tr><td>制作</td><td>选图、文案、排版、两种出图、保存与导出</td><td>示例照片与引导气泡；格式、大小、模型错误提示</td></tr>
+<tr><td>表情包库</td><td>检索、筛选、系列、详情、编辑、删除、导出</td><td>无数据时提示去制作；筛选无结果提示换关键词</td></tr>
+<tr><td>宠物</td><td>建立宠物档案，给照片归属</td><td>无档案时提示不是必填；被引用时禁止删除</td></tr>
+<tr><td>设置</td><td>模型配置、能力自检、调用日志、背景图片</td><td>调用记录为空时给出提示；测试失败时给内联原因</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-4">四、用照片做单张表情包</h1>
+<h2>（一）选择照片</h2>
+<ol>
+  <li>在「制作」页点「选照片」，选择 PNG / JPG / WEBP 图片；也可以直接把图片拖进画布。</li>
+  <li>单张图片不得超过 8 MB。应用会把原图复制到本机 photos 目录，画布下方显示文件名、大小与复制结果。</li>
+  <li>在左下「这张照片属于谁」选择宠物档案，或直接填一个自由名字；两者二选一，不填也能保存。</li>
+</ol>
+<h2>（二）生成或手写文案</h2>
+<ol>
+  <li>已配置文本模型时，点「生成」。模型会看图判断情绪、自动选语气，并给出几条候选文案。</li>
+  <li>点「换三条」可让模型避开已有文案再生成；也可直接在文案输入框手写或修改。</li>
+  <li>需要调整表达时，在「一句话改图方案」输入框写要求，例如“让它像在催我下班”，点「改」，从返回的方案里选择；方案不会自动覆盖作品。</li>
+</ol>
+<h2>（三）排版与保存</h2>
+<ol>
+  <li>选择版式（底部字幕 / 顶部大字 / 纯图无字）、字体与边框，画布会实时预览。</li>
+  <li>确认后点「保存到表情包库」。作品进入库，可用关键词、宠物、情绪筛选。</li>
+  <li>点「240 微信」导出 240×240 PNG，适合微信表情开放平台；点「800 大图」导出 800×800 PNG，适合聊天里看清细节。</li>
+</ol>
+<div class="note"><p>未配置模型或接口失败时，仍可手写文案并完成保存与导出。错误只影响 AI 环节，不影响本地闭环。</p></div>
+
+<h1 id="section-5">五、生成 Q 版爱宠整套</h1>
+<h2>（一）使用前准备</h2>
+<p>先在「设置」中填好图像模型、接口地址与 API Key，点「测试连接」验证文本模型，再点「检测图像能力」做一次真实出图自检。检测会实际调用接口，可能计费。支持阿里云百炼 qwen-image 系列和火山方舟豆包 Seedream 4.0 及以上模型；方舟账号需先在控制台开通对应模型服务，体验中心免费额度不等于 API 已开通。</p>
+<h2>（二）操作步骤</h2>
+<ol>
+  <li>回制作页，在右侧上方「Q版爱宠表情包」选择画风：软萌简笔、圆润贴纸或水彩手绘。</li>
+  <li>选择张数：1、6、9 或 12 张；选择「同时生成」：1 张最稳、3 张推荐、4 张最快。</li>
+  <li>点「生成一套可爱表情」。系统会先把照片转绘成 1 张 Q 版基准形象，再按固定分镜出无字底图，本地叠上中文文案。</li>
+  <li>进度区显示「已完成 X / N · 用时」，预览逐格出现。需要中止时点「停止生成」；已发出的请求仍会跑完并计费。</li>
+  <li>点预览中的任意一格可回到主画布单张编辑；确认后点「整套存入表情包库」。</li>
+</ol>
+<h2>（三）费用与限制</h2>
+<table>
+<thead><tr><th>事项</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>计费</td><td>图像模型按张计费，张数越多费用和耗时越高；演示建议先选 1 张</td></tr>
+<tr><td>一致性</td><td>整套共用 1 张基准形象作参考，个别张仍可能走形，可重新生成</td></tr>
+<tr><td>尺寸</td><td>设置页可选 1024×1024（默认）、768×768（更快）、512×512（最快）</td></tr>
+<tr><td>不支持</td><td>接口不支持 mask 局部 P 图；本版本不生成 GIF 动图</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、表情包库与导出</h1>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/表情包库.png" alt="表情包库界面" /></p>
+<p class="fig">图 2　表情包库：卡片、三重筛选、成套系列与微信目录导出</p>
+<h2>（一）查找与编辑</h2>
+<ul>
+  <li>用关键词、宠物档案、情绪三个条件筛选，条件可叠加。</li>
+  <li>点卡片进入详情，可改归属、文案、版式、字体与边框，再点「保存修改」。</li>
+  <li>详情里可删除单张，或导出 240、800 与微信目录；删除需二次确认。</li>
+</ul>
+<h2>（二）成套系列</h2>
+<p>库顶部的「成套系列」展示 Q 版整套或历史系列。打开系列弹窗可看大图拼版、逐张进详情、整组删除、整组导出微信目录。1 张为 1×1 拼版，2 张为 2×1，3 张及以上为 3 列；删除系列会软删组内作品，但不删除图片文件。</p>
+<h2>（三）微信表情包目录</h2>
+<p>在库、详情或系列弹窗点「导出微信表情包目录」，选择一个文件夹，应用会创建子目录，包含 cover.png（240）、icon.png（50）、1.png ~ N.png（240）和说明.txt。同名目录已存在时自动加时间戳，不覆盖已有内容。</p>
+
+<h1 id="section-7">七、宠物档案与设置</h1>
+<p><img src="C:/Users/Administrator/WorkBuddy/2026-12-15-09-55-22/爪印交接包/提交材料/界面截图/设置页.png" alt="设置页界面" /></p>
+<p class="fig">图 3　设置页：模型配置、能力自检、调用日志与背景设置</p>
+<h2>（一）宠物档案</h2>
+<p>在「宠物」页填写名字和类别后点「添加档案」。档案不是必填项；有作品引用的档案禁止删除，需先删除或修改对应作品的归属。</p>
+<h2>（二）模型配置</h2>
+<table>
+<thead><tr><th>字段</th><th>填写说明</th></tr></thead>
+<tbody>
+<tr><td>接口地址</td><td>OpenAI 兼容地址。百炼示例：https://dashscope.aliyuncs.com/compatible-mode/v1；方舟示例：https://ark.cn-beijing.volces.com/api/v3</td></tr>
+<tr><td>模型名</td><td>文本模型名，需支持图片输入；Q 版整套不依赖文本模型，但「生成文案」依赖它</td></tr>
+<tr><td>API Key</td><td>留空表示保持原有 Key 不变；优先用系统安全存储加密，系统不支持时可能明文保存</td></tr>
+<tr><td>图像模型</td><td>如 qwen-image-3.0-pro 或 doubao-seedream-5-0-flash-260915；必须与接口地址同地域、已开通</td></tr>
+<tr><td>出图尺寸</td><td>1024 最清晰，768 更快，512 最快但细节略少</td></tr>
+</tbody>
+</table>
+<h2>（三）其他设置</h2>
+<p>「测试连接」检查文本模型；「检测图像能力」真实调用一次图像接口；「保存」写入配置。设置页还展示最近 6 次模型调用记录，并支持更换背景图片与恢复默认背景。应用左上角标志、标题栏与任务栏图标均为猫咪爪垫 Q 版图标。</p>
+
+<h1 id="section-8">八、数据保存与备份</h1>
+<p>所有用户数据位于 <code>%APPDATA%/爪印/</code>：<code>data/pawmeme.db</code> 是 SQLite 数据库，<code>config.json</code> 保存配置，<code>photos/</code> 保存原图副本与 AI 无字底图，<code>stickers/</code> 保存合成 PNG，<code>backgrounds/</code> 保存自定义背景。</p>
+<table>
+<thead><tr><th>表</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td>pet</td><td>宠物档案</td></tr>
+<tr><td>sticker</td><td>作品主表，含文案、版式、字体、边框、归属与软删除标记</td></tr>
+<tr><td>series</td><td>成套系列，style 区分 Q 版与历史照片系列</td></tr>
+<tr><td>ai_log</td><td>模型调用日志</td></tr>
+</tbody>
+</table>
+<p><strong>备份：</strong>关闭应用后复制整个 <code>%APPDATA%/爪印/</code> 目录即可。<strong>迁移：</strong>在新设备关闭应用后，把备份目录放回同名路径。<strong>卸载：</strong>卸载程序不会自动清理该目录；如确定不再需要，可手动删除。</p>
+
+<h1 id="section-9">九、异常提示与常见问题</h1>
+<table>
+<thead><tr><th>现象</th><th>原因与处理</th></tr></thead>
+<tbody>
+<tr><td>「模型未配置」</td><td>到设置页填接口地址、模型名与 Key 并保存；也可直接手写文案继续</td></tr>
+<tr><td>401 / 403 / 404</td><td>Key、模型名或接口地址不匹配；核对服务商控制台，鉴权类错误不会反复重试</td></tr>
+<tr><td>ModelNotOpen</td><td>方舟账号未开通该模型；到方舟控制台开通管理，体验额度不等于 API 权限</td></tr>
+<tr><td>429 / limit_requests</td><td>被限流；程序会退避并把该套并发降到 1，仍失败可稍后再试或降低张数</td></tr>
+<tr><td>图像能力自检失败</td><td>检查图像模型名、地域、开通状态与 Key；探测图为 256×256 PNG，不是 1×1</td></tr>
+<tr><td>出图很慢</td><td>把出图尺寸改为 768 或 512，张数先选 1，同时生成改为 1～2；软件已做压缩与并发优化</td></tr>
+<tr><td>标题栏仍显示旧图标</td><td>Windows 图标缓存延迟；刷新缓存或注销后重新打开即可，应用内标志已是爪垫图标</td></tr>
+<tr><td>关闭后数据不见了</td><td>确认是否读取了正确的 <code>%APPDATA%/爪印/</code>；源码版与安装包版共用该目录</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-10">十、提交材料索引</h1>
+<table>
+<thead><tr><th>材料</th><th>位置</th></tr></thead>
+<tbody>
+<tr><td>安装包</td><td>01-安装包/爪印-0.1.0-安装包.exe</td></tr>
+<tr><td>源码</td><td>02-源码/（main.js、preload.js、src/、renderer/、build/、package.json 等）</td></tr>
+<tr><td>作品说明文档</td><td>03-作品说明文档/爪印-作品说明文档.docx</td></tr>
+<tr><td>使用说明书</td><td>04-使用说明书/爪印-使用说明书.docx（本文档）</td></tr>
+<tr><td>AI 使用说明</td><td>05-AI使用说明/爪印-AI使用说明.md</td></tr>
+<tr><td>演示视频脚本</td><td>06-演示视频/爪印-演示视频脚本.md</td></tr>
+<tr><td>界面截图</td><td>07-界面截图/</td></tr>
+<tr><td>验证与自检</td><td>08-验证与自检/</td></tr>
+<tr><td>设计一页纸</td><td>09-设计文档/爪印-选题与设计一页纸.md</td></tr>
+<tr><td>GitHub 仓库</td><td><a href="https://github.com/zeyu28794-png/zhuayin">https://github.com/zeyu28794-png/zhuayin</a>（Public，9 次真实提交，由历史源码快照还原）</td></tr>
+</tbody>
+</table>
+<div class="note"><p><strong>需本人补做：</strong>在他人设备安装验证、本人出声录制的 3 分钟演示视频、封面姓名 / 学号 / 班级与视频链接占位。以上均未在材料中伪造。</p></div>
+<p style="text-indent:0;">— 文档结束 —</p>
+</section>
+
+</body>
+</html>
