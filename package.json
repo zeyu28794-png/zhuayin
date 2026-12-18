@@ -5,48 +5,5 @@
   "description": "宠物表情包工厂：拍照识别表情，自动出文案，本地合成表情包",
   "main": "main.js",
   "private": true,
-  "author": "爪印",
-  "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis --x64"
-  },
-  "devDependencies": {
-    "electron": "^45.7.0",
-    "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.pawmeme.app",
-    "productName": "爪印",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "main.js",
-      "preload.js",
-      "src/**/*",
-      "renderer/**/*",
-      "package.json"
-    ],
-    "win": {
-      "icon": "build/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "爪印",
-      "artifactName": "爪印-${version}-安装包.${ext}"
-    }
-  }
+  "author": "爪印"
 }

@@ -8,9 +8,6 @@ const ai = require('./src/ai')
 
 let win = null
 
-// Keep source runs, packaged builds, and the desktop shortcut on the same data folder.
-app.setName('爪印')
-
 const IMAGE_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -124,12 +121,9 @@ async function pickBackground() {
 }
 
 function readPhoto(photoPath) {
-  const root = path.resolve(storeDir('photos'))
+  const root = app.getPath('userData')
   const resolved = path.resolve(String(photoPath || ''))
-  const relative = path.relative(root, resolved)
-  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    throw new Error('照片路径不合法')
-  }
+  if (!resolved.startsWith(path.resolve(root))) throw new Error('照片路径不合法')
   if (!fs.existsSync(resolved)) throw new Error('原照片找不到了，可能已被移动或删除')
   return toDataUrl(resolved)
 }
@@ -205,25 +199,14 @@ function registerIpc() {
   handle('sticker:export', (payload) => exportSticker(payload))
 }
 
-const hasSingleInstance = app.requestSingleInstanceLock()
-if (!hasSingleInstance) {
-  app.quit()
-} else {
-  app.on('second-instance', () => {
-    if (!win) return
-    if (win.isMinimized()) win.restore()
-    win.show()
-    win.focus()
+app.whenReady().then(() => {
+  db.init()
+  registerIpc()
+  createWindow()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
-  app.whenReady().then(() => {
-    db.init()
-    registerIpc()
-    createWindow()
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow()
-    })
-  })
-}
+})
 
 app.on('window-all-closed', () => {
   db.close()

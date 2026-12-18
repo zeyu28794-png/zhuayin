@@ -60,12 +60,7 @@
           </div>
         </div>
 
-        <div class="studio-side">
-          <section class="pet-ownership" aria-label="照片归属">
-            <label class="block-title" for="inp-pet-name">这张照片属于谁</label>
-            <input class="input" id="inp-pet-name" maxlength="24" placeholder="填写宠物名字（选填）" autocomplete="off" />
-          </section>
-          <div class="panel">
+        <div class="panel">
           <div class="panel-block">
             <div class="block-head">
               <span class="block-title">AI 工作台</span>
@@ -78,19 +73,6 @@
             </div>
             <p class="form-error" id="ai-error" hidden></p>
             <div class="plans" id="plans"></div>
-            <div class="caption-editor">
-              <div class="block-head caption-head">
-                <span class="block-title">文案与排版</span>
-                <span class="block-meta" id="meta-text">0 / 20</span>
-              </div>
-              <input class="input" id="inp-text" maxlength="20" placeholder="生成后可直接修改文案" autocomplete="off" />
-              <div class="templates" id="templates">
-                <button class="tmpl is-active" data-template="bottom">底部字幕</button>
-                <button class="tmpl" data-template="top">顶部大字</button>
-                <button class="tmpl" data-template="band">中间黑条</button>
-                <button class="tmpl" data-template="plain">纯图无字</button>
-              </div>
-            </div>
             <div class="ask">
               <div class="ask-row">
                 <input class="input" id="inp-chat" maxlength="60" placeholder="让它像在催我下班 / 适合发家人群" autocomplete="off" />
@@ -101,7 +83,26 @@
             </div>
           </div>
 
+          <div class="panel-block">
+            <div class="block-head">
+              <span class="block-title">文案</span>
+              <span class="block-meta" id="meta-text">0 / 20</span>
+            </div>
+            <input class="input" id="inp-text" maxlength="20" placeholder="四个字以内最有梗，比如「已读不回」" autocomplete="off" />
+            <div class="templates" id="templates">
+              <button class="tmpl is-active" data-template="bottom">底部字幕</button>
+              <button class="tmpl" data-template="top">顶部大字</button>
+              <button class="tmpl" data-template="band">中间黑条</button>
+              <button class="tmpl" data-template="plain">纯图无字</button>
+            </div>
           </div>
+        </div>
+
+        <div class="studio-footer">
+          <section class="pet-ownership">
+            <label class="block-title" for="inp-pet-name">这张照片属于谁</label>
+            <input class="input" id="inp-pet-name" maxlength="24" placeholder="填写宠物名字（选填）" autocomplete="off" />
+          </section>
           <section class="export-controls" aria-label="导出 PNG">
             <span class="stage-export-label">导出 PNG</span>
             <button class="btn btn-sm" id="btn-export-240" disabled title="240 × 240，微信表情开放平台要求的尺寸">240 微信</button>
@@ -191,13 +192,13 @@
         <label class="field">
           <span class="field-label">接口地址</span>
           <input class="input" id="s-base" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" autocomplete="off" />
-          <span class="field-help">填写兼容 OpenAI 的 /v1 接口地址，模型需支持图片输入。</span>
+          <span class="field-help">只填到 /v1 为止，保存时会自动补全；需要支持图片输入的模型。</span>
         </label>
 
         <label class="field">
           <span class="field-label">模型名</span>
           <input class="input" id="s-model" placeholder="qwen3.7-plus" autocomplete="off" />
-          <span class="field-help">连接测试会实际验证图片输入；使用 AI 时照片会发往此服务。</span>
+          <span class="field-help">需要支持图片输入的模型。识图或 AI 改图时，照片会发送到此服务。</span>
         </label>
 
         <label class="field">

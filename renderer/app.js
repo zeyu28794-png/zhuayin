@@ -229,7 +229,7 @@ async function testConnection() {
       throw new Error('桌面接口未加载。请完全退出并重新打开爪印；如果你打开的是网页，请改用桌面应用启动。')
     }
     const res = await host.testAi()
-    toast(`连接与图片理解正常：${res.model}`, 'success')
+    toast(`连接成功，模型：${res.model}`, 'success')
     loadLogs()
   } catch (err) {
     error.textContent = err.message
@@ -352,11 +352,9 @@ async function analyzePhoto() {
     state.plans = res.plans || []
     renderExpression()
     renderPlans()
-    const firstPlan = state.plans[0]
-    if (firstPlan) {
-      state.text = firstPlan.text
-      $('#inp-text').value = firstPlan.text
-      setTemplate(firstPlan.template || 'bottom')
+    if (!state.text && state.plans.length) {
+      state.text = state.plans[0].text
+      $('#inp-text').value = state.text
       redraw()
       updateActions()
       renderPlans()
@@ -441,7 +439,6 @@ function renderPlans() {
     card.addEventListener('click', () => {
       state.text = plan.text
       $('#inp-text').value = plan.text
-      setTemplate(plan.template || state.template)
       redraw()
       updateActions()
       renderPlans()
@@ -887,7 +884,6 @@ function bindEvents() {
     state.text = e.target.value.trim()
     $('#meta-text').textContent = `${e.target.value.length} / 20`
     redraw()
-    renderPlans()
   })
 
   document.querySelectorAll('#templates .tmpl').forEach((btn) => {

@@ -387,21 +387,11 @@ async function testConnection() {
   const cfg = await config.secret()
   const model = cfg.model
   try {
-    const sampleImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/y6cAAAAASUVORK5CYII='
-    await callChat([{
-      role: 'user',
-      content: [
-        { type: 'image_url', image_url: { url: sampleImage } },
-        { type: 'text', text: '请识别这是一张图片，并只回复：看图正常' }
-      ]
-    }], 30000)
+    await callChat([{ role: 'user', content: '只回复两个字：可用' }])
     db.logAiCall('test', model, 'ok', null)
-    return { ok: true, model, vision: true }
+    return { ok: true, model }
   } catch (err) {
     db.logAiCall('test', model, 'error', err.message)
-    if (/image|image_url|vision|multimodal|图像|图片|视觉|不支持.*(模态|图片)/i.test(err.message)) {
-      throw new Error(`已连到模型服务，但模型未通过图片理解检查。请确认「${model || '当前模型'}」支持图片输入，或更换多模态模型。`)
-    }
     throw err
   }
 }
