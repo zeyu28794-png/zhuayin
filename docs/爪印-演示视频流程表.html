@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="docx-page-size" content="A4" />
+<title>爪印 · 演示视频流程表</title>
+<style>
+:root {
+  --ff-body: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-h1: 17pt;
+  --fs-h2: 14pt;
+  --fs-cover-title: 28pt;
+  --fs-cover-sub: 16pt;
+  --lh-body: 1.6;
+  --fw-normal: 400;
+  --fw-bold: 500;
+  --color-primary: #B84D31;
+  --color-text: #241F1A;
+  --color-muted: #7B726A;
+  --color-border: #DCD3C8;
+  --color-head-bg: #FBEDE3;
+  --color-note-bg: #FBF6F0;
+  --color-white: #FFFFFF;
+  --margin-page: 2.2cm 2cm 2cm 2cm;
+  --spacing-paragraph: 0.55em;
+  --spacing-section: 1.4em;
+  --spacing-block: 0.8em;
+  --width-full: 100%;
+  --radius-small: 4pt;
+}
+@page { margin: var(--margin-page); @bottom-center { content: counter(page); } }
+@page cover { margin: var(--margin-page); @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); }
+p { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); text-indent: 2em; margin: var(--spacing-paragraph) 0; }
+h1 { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); margin: var(--spacing-section) 0 var(--spacing-block); }
+h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-bold); color: var(--color-primary); margin: var(--spacing-block) 0 var(--spacing-paragraph); }
+table { border-collapse: collapse; width: var(--width-full); margin: var(--spacing-block) 0; font-size: var(--fs-small); }
+th, td { border: 0.5pt solid var(--color-border); padding: 5pt 6pt; vertical-align: top; text-align: left; font-family: var(--ff-body); font-size: var(--fs-small); }
+th { background: var(--color-head-bg); color: var(--color-primary); font-weight: var(--fw-bold); }
+ul, ol { margin: var(--spacing-paragraph) 0 var(--spacing-block); }
+li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); margin: var(--spacing-paragraph) 0; }
+.cover { text-align: center; margin-top: 6cm; }
+.cover-title { font-size: var(--fs-cover-title); font-weight: var(--fw-bold); color: var(--color-primary); text-align: center; }
+.cover-sub { font-size: var(--fs-cover-sub); color: var(--color-text); margin-top: 1cm; text-align: center; }
+.cover-meta { font-size: var(--fs-body); color: var(--color-muted); margin-top: 3cm; line-height: 2; text-align: center; }
+.note { background: var(--color-note-bg); border-left: 3pt solid var(--color-primary); padding: 7pt 10pt; margin: var(--spacing-block) 0; }
+.plain { text-indent: 0; }
+</style>
+</head>
+<body>
+<section role="cover">
+  <div class="cover">
+    <p class="cover-title" style="text-align:center;">爪印 · 演示视频流程表</p>
+    <p class="cover-sub" style="text-align:center;">3 分钟讲解展示操作指南</p>
+    <p class="cover-meta" style="text-align:center;">
+      《数智编程技术基础及应用》个人标志性成果<br />
+      周泽宇　学号：1025007598　班级：数字经济2501<br />
+      2026 年 12 月 23 日
+    </p>
+  </div>
+</section>
+
+<section role="body" data-page-restart="1">
+<h1>一、整体要求与主线</h1>
+<p>老师要求演示视频代替答辩：3 分钟以内、本人出声讲解、从安装开始、完整演示主线流程，并包含 1 个失败场景。本流程按“安装与空状态 → AI 文案生成 → 编辑与本地闭环 → 失败与收尾”四段推进，共 8 个镜头。</p>
+<div class="note"><p class="plain"><strong>一句话主线：</strong>把宠物随手拍做成能发微信的表情包；AI 负责情绪理解、文案和 Q 版转绘，本地代码负责中文排版、SQLite 保存和导出。</p></div>
+<p><strong>必须让老师看到的 4 个点：</strong>① 可安装的桌面应用，不是网页；② AI 是核心能力，拿掉后核心用途不成立；③ 数据本地持久化，关掉再开还在；④ 异常有明确提示，不崩溃，仍可继续本地流程。</p>
+
+<h1>二、8 个镜头的点击流程</h1>
+<table>
+<thead><tr><th>时间</th><th>点击路径 / 画面操作</th><th>口播要点</th><th>证明点</th></tr></thead>
+<tbody>
+<tr><td>0:00–0:22</td><td>双击桌面「爪印-0.1.0-安装包.exe」→ 选安装目录 → 完成 → 打开桌面「爪印」</td><td>「我是数字经济2501的周泽宇，学号 1025007598。这是个人标志性成果『爪印』。我从安装包开始演示，装完到进入主流程在一分钟内。」</td><td>桌面应用、安装耗时</td></tr>
+<tr><td>0:22–0:40</td><td>指示例橘猫与图片内下方对话气泡；指右侧上「Q版爱宠表情包」、下「照片版表情包」；指左下归属与导出</td><td>「首次打开有示例照片和引导气泡，不会一片空白。右侧两条出图路线分别是 AI 转绘和原照片直接做，左下是归属和导出。」</td><td>空状态、界面导航</td></tr>
+<tr><td>0:40–1:08</td><td>点「选照片」→ 选一张宠物照 → 点「生成」→ 指情绪、语气、候选文案</td><td>「选一张宠物随手拍，点生成。文本模型看图判断情绪、自动选语气并给出几条候选文案；这是核心 AI 能力，固定规则替代不了。」</td><td>AI 不可替代</td></tr>
+<tr><td>1:08–1:35</td><td>改一条文案 → 切版式 → 换字体、边框 → 点「保存到表情包库」→ 点「240 微信」</td><td>「文案可随手改，版式、字体、边框都由本地 canvas 排版，中文不会糊、不挡宠物的脸。保存后导出 240 微信尺寸。」</td><td>本地排版、导出</td></tr>
+<tr><td>1:35–2:00</td><td>切「表情包库」→ 演示关键词 / 情绪筛选 → 进详情改文案保存 → 指「成套系列」</td><td>「数据保存在本地 SQLite，关掉再开还在。库里能筛选、进详情编辑、删除和重新导出，成套系列也在这里统一管理。」</td><td>本地持久化、增删改查</td></tr>
+<tr><td>2:00–2:25</td><td>打开已有 Q 版系列弹窗；若时间够，现场选「1 张」生成一套</td><td>「第二条主线是把宠物转绘成 Q 版形象，再按分镜出整套。中文仍由本地叠加。按张计费，所以演示展示已存一套或只出 1 张。」</td><td>图像 AI、系列归档</td></tr>
+<tr><td>2:25–2:48</td><td>进「设置」→ 清空模型名或接口地址 → 保存 → 回制作页点「生成」→ 展示错误提示</td><td>「现在演示失败场景。清空模型配置再点生成，界面明确提示模型未配置，不转圈不崩溃；此时仍可手写文案、保存和导出。」</td><td>异常处理、不崩溃</td></tr>
+<tr><td>2:48–3:00</td><td>回「设置」恢复配置 → 回制作页收尾</td><td>「总结：AI 负责创意，本地代码负责排版、数据库和导出。从照片到可发微信的表情包，输入、处理、保存、再次使用都在本机闭环。」</td><td>总结、设计取舍</td></tr>
+</tbody>
+</table>
+
+<h1>三、可照读讲解词</h1>
+<h2>开场</h2>
+<p>我是数字经济2501的周泽宇，学号 1025007598。这是我的个人标志性成果「爪印」，一个把宠物随手拍做成表情包的桌面应用。我从安装开始演示：这是一个 Windows 桌面应用，不是网页，也不是小程序。装完打开，进入主流程在一分钟内。</p>
+<h2>AI 文案与本地排版</h2>
+<p>选一张照片，点生成。模型会看图判断情绪，自动选语气，并给出几条适合这张图的文案。这里 AI 是核心：如果换成固定规则，就做不到这种看图理解和个性化文案。挑一条改两个字，再换版式、字体和边框，所有中文都是本地 canvas 叠加，不会糊，也不会挡住宠物的脸。保存后导出 240 尺寸，就能按微信表情平台要求使用。</p>
+<h2>数据库与 Q 版整套</h2>
+<p>切到表情包库，数据都在本地 SQLite 里，关掉应用再打开还在。可以按关键词、宠物和情绪筛选，进详情还能改文案、换版式、删除和重新导出。另一条主线是 Q 版整套：图像模型先把宠物转绘成统一基准形象，再按分镜出图，中文仍由本地叠加。张数可选，按张计费，所以演示展示已存的一套或只选 1 张。</p>
+<h2>失败场景与结尾</h2>
+<p>现在演示失败场景。我把模型配置清掉再点生成，界面会明确提示模型未配置，不会卡死也不会崩溃。此时我仍然可以手写文案、选版式、保存和导出，本地流程不受影响。总结：AI 承担创意，本地代码掌握排版和存储，去掉 AI 后核心用途不成立。</p>
+
+<h1>四、录制前准备与检查清单</h1>
+<ol>
+  <li>安装包放在桌面，文件名保持「爪印-0.1.0-安装包.exe」；准备一张宠物照片放桌面。</li>
+  <li>设置页先配好文本模型；图像模型若担心费用，就不现场出图，直接展示已有 Q 版系列。</li>
+  <li>库里保留若干作品和 1 套 Q 版系列，确保 1:35 后有内容可展示。</li>
+  <li>失败场景用「清空模型名或接口地址 → 保存 → 生成」，不要真断网，也不要把 API Key 录进画面。</li>
+  <li>录屏建议 1280×720 以上，关闭浏览器通知和聊天窗口。</li>
+</ol>
+<p><strong>录完检查：</strong>总时长 ≤3 分钟；本人出声；从安装开始；主线完整；含 1 个失败场景；无 API Key 等隐私；已把视频链接填入《爪印-作品说明文档.docx》第五章；已把他人设备安装耗时补进《爪印-安装包验证记录.md》。</p>
+
+<h1>五、超时删减顺序</h1>
+<ol>
+  <li>不现场生成 Q 版，改展示已有系列（省 20–30 秒）；</li>
+  <li>筛选只演示情绪筛选一个条件（省 5–10 秒）；</li>
+  <li>详情编辑只改文案，不换字体边框（省 5 秒）；</li>
+</ol>
+<div class="note"><p class="plain"><strong>不能删：</strong>安装开场、AI 文案、保存导出、失败场景、结尾总结。</p></div>
+<p class="plain">— 文档结束 —</p>
+</section>
+</body>
+</html>
