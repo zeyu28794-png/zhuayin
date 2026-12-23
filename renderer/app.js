@@ -209,7 +209,7 @@ function renderConfigState() {
   const imageInput = $('#s-image-model')
   if (imageInput) imageInput.value = state.config.imageModel || ''
   const sizeInput = $('#s-image-size')
-  if (sizeInput) sizeInput.value = state.config.imageSize || '1024x1024'
+  if (sizeInput) sizeInput.value = state.config.imageSize || '768x768'
   $('#s-key').value = ''
   const configured = Boolean(state.config.configured)
   const imageConfigured = Boolean(state.config.imageConfigured)

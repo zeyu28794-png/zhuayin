@@ -38,6 +38,7 @@ npm run dist
 
 ## 六、已知限制
 
-- Git 历史在 https://github.com/zeyu28794-png/zhuayin（12 次真实提交）；本源码副本是最终工作目录快照，不含 .git 目录。
+- Git 历史在 https://github.com/zeyu28794-png/zhuayin（不少于 12 次真实提交）；本源码副本是最终工作目录快照，不含 .git 目录。
+- 默认已预填火山方舟北京地域接口地址、豆包 Seedream 图像模型 `doubao-seedream-5-0-flash-260915` 与 `768x768` 出图尺寸；API Key 不写入源码，需自行在设置页填写。文本模型默认留空，请填写已开通的豆包视觉文本模型，不要填生图模型 ID。
 - 不配置模型时，AI 文案与 Q 版出图不可用，但手写文案、套版、保存与导出可用。
 - 图像模型按张计费，接口不支持 mask 局部编辑，本版本不生成 GIF。

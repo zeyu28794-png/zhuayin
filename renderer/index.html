@@ -287,13 +287,13 @@
       <div class="card">
         <label class="field">
           <span class="field-label">接口地址</span>
-          <input class="input" id="s-base" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" autocomplete="off" />
+          <input class="input" id="s-base" placeholder="https://ark.cn-beijing.volces.com/api/v3" autocomplete="off" />
           <span class="field-help">兼容 OpenAI 的接口地址：百炼填 https://dashscope.aliyuncs.com/compatible-mode/v1，火山方舟（豆包）填 https://ark.cn-beijing.volces.com/api/v3。文本模型需支持图片输入；图像模型需支持参考图。</span>
         </label>
 
         <label class="field">
           <span class="field-label">模型名</span>
-          <input class="input" id="s-model" placeholder="qwen3.7-plus" autocomplete="off" />
+          <input class="input" id="s-model" placeholder="豆包视觉文本模型 ID（需开通，勿填生图模型）" autocomplete="off" />
           <span class="field-help">连接测试会实际验证图片输入；使用 AI 时照片会发往此服务。</span>
         </label>
 
@@ -305,7 +305,7 @@
 
         <label class="field">
           <span class="field-label">图像模型</span>
-          <input class="input" id="s-image-model" list="image-model-options" placeholder="qwen-image-3.0-pro" autocomplete="off" />
+          <input class="input" id="s-image-model" list="image-model-options" placeholder="doubao-seedream-5-0-flash-260915" autocomplete="off" />
           <datalist id="image-model-options">
             <option value="qwen-image-3.0-pro"></option>
             <option value="qwen-image-3.0"></option>
@@ -325,8 +325,8 @@
         <label class="field">
           <span class="field-label">出图尺寸</span>
           <select class="input select" id="s-image-size">
-            <option value="1024x1024">1024 × 1024（最清晰，默认）</option>
-            <option value="768x768">768 × 768（更快）</option>
+            <option value="1024x1024">1024 × 1024（最清晰）</option>
+            <option value="768x768" selected>768 × 768（更快，默认）</option>
             <option value="512x512">512 × 512（最快，细节略少）</option>
           </select>
           <span class="field-help">尺寸越小出图越快。表情成品是 240 / 800，512 也够用；若服务端报 400 不支持该尺寸，改回 1024 × 1024 即可。切到火山方舟时会自动映射到该平台允许的 1024 × 1024（5.0-lite / 4.5 为 2048 × 2048）。</span>

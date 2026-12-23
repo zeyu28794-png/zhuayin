@@ -2,12 +2,15 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { app, safeStorage } = require('electron')
 
-// 文本模型（写文案）与图像模型（把照片转绘成 Q 版卡通形象）是两个不同的模型：
-// 阿里云百炼的 OpenAI 兼容端点里，出图走 /images/generations，模型名是 qwen-image-*。
-const DEFAULT_IMAGE_MODEL = 'qwen-image-3.0-pro'
+// 文本模型（写文案）与图像模型（把照片转绘成 Q 版卡通形象）是两个不同的模型。
+// 默认填入当前使用的火山方舟北京地域接口与豆包 Seedream 生图模型；API Key 由用户在设置页自行填写，不写入源码。
+// 文本模型默认留空：生图模型 ID 不能用于 /chat/completions，需填写已开通的豆包视觉文本模型。
+const DEFAULT_BASE_URL = 'https://ark.cn-beijing.volces.com/api/v3'
+const DEFAULT_MODEL = ''
+const DEFAULT_IMAGE_MODEL = 'doubao-seedream-5-0-flash-260915'
 // 出图尺寸是耗时的主要变量之一，白名单防止任意字符串把图像接口打挂。
 const IMAGE_SIZES = ['1024x1024', '768x768', '512x512']
-const DEFAULT_IMAGE_SIZE = '1024x1024'
+const DEFAULT_IMAGE_SIZE = '768x768'
 
 let cache = null
 
@@ -64,8 +67,8 @@ async function read() {
     apiKey = raw.apiKeyPlain
   }
   cache = {
-    baseUrl: raw.baseUrl || '',
-    model: raw.model || '',
+    baseUrl: raw.baseUrl || DEFAULT_BASE_URL,
+    model: raw.model || DEFAULT_MODEL,
     imageModel: raw.imageModel || DEFAULT_IMAGE_MODEL,
     imageSize: IMAGE_SIZES.includes(raw.imageSize) ? raw.imageSize : DEFAULT_IMAGE_SIZE,
     apiKey,
@@ -151,4 +154,4 @@ async function secret() {
   return read()
 }
 
-module.exports = { status, save, setBackground, secret, DEFAULT_IMAGE_MODEL, IMAGE_SIZES, DEFAULT_IMAGE_SIZE }
+module.exports = { status, save, setBackground, secret, DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_IMAGE_MODEL, IMAGE_SIZES, DEFAULT_IMAGE_SIZE }
